@@ -1,0 +1,562 @@
+﻿@using PROTOTIPO.Models.ViewModel
+@model LoginVM
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Login - CondoAdmin</title>
+
+    <!-- ICONOS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- FUENTE -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Plus Jakarta Sans',sans-serif;
+                height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background: #f8fafc;
+                overflow: hidden;
+                padding: 30px;
+            }
+
+            .main-container {
+                width: 1500px;
+                height: 880px;
+                background: white;
+                border-radius: 34px;
+                overflow: hidden;
+                display: flex;
+                box-shadow: 0 30px 80px rgba(15,23,42,.12);
+                width: 90%;
+                max-width: 1300px;
+                height: 80vh;
+                
+            }
+
+            @@keyframes containerFloat {
+
+                0% {
+                    transform: translateY(0px);
+                }
+
+                50% {
+                    transform: translateY(-8px);
+                }
+
+                100% {
+                    transform: translateY(0px);
+                }
+            }
+
+            /* =====================================
+                   IZQUIERDA
+                ======================================*/
+
+            .left-side {
+                width: 50%;
+                background-image: url('/source/FONDO LOGIN.png');
+                background-size: cover;
+                background-position: center;
+                display: flex;
+                justify-content: center;
+                align-items: flex-end;
+                padding: 70px;
+                position: relative;
+                overflow: hidden;
+            }
+
+                .left-side::before {
+                    content: '';
+                    position: absolute;
+                    width: 500px;
+                    height: 500px;
+                    background: radial-gradient(rgba(59,130,246,.25), transparent 70%);
+                    top: -120px;
+                    right: -120px;
+                    animation: pulse 8s ease infinite;
+                }
+
+            @@keyframes pulse {
+
+                0% {
+                    transform: scale(1);
+                    opacity: .5;
+                }
+
+                50% {
+                    transform: scale(1.15);
+                    opacity: .9;
+                }
+
+                100% {
+                    transform: scale(1);
+                    opacity: .5;
+                }
+            }
+
+            .left-content {
+                position: relative;
+                z-index: 2;
+                color: white;
+                max-width: 520px;
+                animation: float 6s ease-in-out infinite;
+            }
+
+            @@keyframes float {
+
+                0% {
+                    transform: translateY(0px);
+                }
+
+                50% {
+                    transform: translateY(-10px);
+                }
+
+                100% {
+                    transform: translateY(0px);
+                }
+            }
+
+            .left-content h1 {
+                font-size: 64px;
+                line-height: 1.05;
+                margin-bottom: 22px;
+                font-weight: 700;
+            }
+
+            .left-content p {
+                font-size: 18px;
+                line-height: 1.9;
+                color: rgba(255,255,255,.75);
+                text-align: center;
+            }
+
+            /* =====================================
+                   DERECHA
+                ======================================*/
+
+            .right-side {
+                width: 50%;
+                background: white;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 90px;
+            }
+
+            .login-card {
+                width: 100%;
+                max-width: 520px;
+                animation: fadeUp 1s ease;
+            }
+
+            @@keyframes fadeUp {
+
+                from {
+                    opacity: 0;
+                    transform: translateY(40px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .login-logo {
+                width: 290px;
+                display: block;
+                margin: 0 auto 25px auto;
+                filter: drop-shadow(0 10px 20px rgba(37,99,235,.18));
+            }
+
+            /* HEADER */
+
+            .login-header {
+                margin-bottom: 45px;
+            }
+
+                .login-header h2 {
+                    color: #0f172a;
+                    font-size: 52px;
+                    line-height: 1.1;
+                    margin-bottom: 14px;
+                }
+
+                .login-header p {
+                    color: #64748b;
+                    font-size: 16px;
+                    line-height: 1.7;
+                }
+
+            /* INPUTS */
+
+            .input-group {
+                margin-bottom: 22px;
+            }
+
+                .input-group label {
+                    display: block;
+                    margin-bottom: 8px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: #0f172a;
+                }
+
+            .input-box {
+                display: flex;
+                align-items: center;
+                background: white;
+                border: 1px solid #dbe2ea;
+                border-radius: 16px;
+                padding: 18px;
+                transition: .25s;
+            }
+
+                .input-box:hover {
+                    border-color: #93c5fd;
+                }
+
+                .input-box:focus-within {
+                    border-color: #3b82f6;
+                    box-shadow: 0 0 0 4px rgba(59,130,246,.10);
+                }
+
+                .input-box i {
+                    color: #94a3b8;
+                    margin-right: 12px;
+                }
+
+                .input-box input {
+                    width: 100%;
+                    border: none;
+                    outline: none;
+                    background: transparent;
+                    font-size: 15px;
+                    color: #0f172a;
+                }
+
+                    .input-box input::placeholder {
+                        color: #94a3b8;
+                    }
+
+            /* BOTÓN */
+
+            .btn-login {
+                width: 100%;
+                border: none;
+                background: linear-gradient(135deg,#2563eb,#3b82f6);
+                color: white;
+                padding: 18px;
+                border-radius: 16px;
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: .25s;
+                margin-top: 15px;
+                position: relative;
+                overflow: hidden;
+                box-shadow: 0 18px 35px rgba(37,99,235,.18);
+            }
+
+                .btn-login::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient( 90deg, transparent, rgba(255,255,255,.25), transparent);
+                    transition: .7s;
+                }
+
+                .btn-login:hover::before {
+                    left: 100%;
+                }
+
+                .btn-login:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 20px 40px rgba(37,99,235,.25);
+                }
+
+                .btn-login i {
+                    margin-right: 8px;
+                }
+
+            /* ERROR */
+
+            .error-msg {
+                margin-top: 18px;
+                background: #fee2e2;
+                color: #b91c1c;
+                padding: 14px;
+                border-radius: 14px;
+                font-size: 13px;
+            }
+
+            /* FOOTER */
+
+            .login-footer {
+                text-align: center;
+                margin-top: 30px;
+                font-size: 13px;
+                color: #94a3b8;
+            }
+
+            /* RESPONSIVE */
+
+            @@media(max-width:1100px) {
+
+                .left-side {
+                    display: none;
+                }
+
+                .right-side {
+                    width: 100%;
+                }
+
+                .main-container {
+                    width: 80%;
+                    max-width: 1200px;
+                    height: 70vh;
+                    border-radius: 0;
+                }
+            }
+
+            @@media (max-width: 1100px) {
+
+                .main-container {
+                    width: 100%;
+                    height: auto;
+                    min-height: 100vh;
+                }
+
+                .right-side {
+                    padding: 60px;
+                }
+
+                .left-side {
+                    padding: 50px;
+                }
+
+                .login-header h2 {
+                    font-size: 42px;
+                }
+
+                .left-content h1 {
+                    font-size: 48px;
+                }
+            }
+
+            @@media (max-width: 900px) {
+
+                .main-container {
+                    flex-direction: column;
+                }
+
+                .left-side {
+                    width: 100%;
+                    height: 300px;
+                    align-items: center;
+                    padding: 40px;
+                }
+
+                .right-side {
+                    width: 100%;
+                    padding: 50px;
+                }
+
+                .left-content h1 {
+                    font-size: 38px;
+                    text-align: center;
+                }
+
+                .left-content p {
+                    text-align: center;
+                }
+            }
+
+            @@media (max-width: 600px) {
+
+                .left-side {
+                    display: none;
+                }
+
+                .right-side {
+                    padding: 30px 20px;
+                }
+
+                .login-header h2 {
+                    font-size: 32px;
+                }
+
+                .login-header p {
+                    font-size: 14px;
+                }
+
+                .btn-login {
+                    padding: 16px;
+                    font-size: 14px;
+                }
+
+                .input-box {
+                    padding: 14px;
+                }
+
+                .login-logo {
+                    width: 220px;
+                }
+            }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="main-container">
+
+        <!-- IZQUIERDA -->
+
+        <div class="left-side">
+
+            <div class="left-content">
+
+               
+
+              
+
+                <p>
+                    Gestión, administración y control
+                    de condominios desde una sola
+                    plataforma profesional.
+                </p>
+
+               
+
+            </div>
+
+        </div>
+
+        <!-- DERECHA -->
+
+        <div class="right-side">
+
+            <div class="login-card">
+
+                <!-- HEADER -->
+
+                <div class="login-header">
+                    <img src="/source/logo.png" class="login-logo" alt="Logo">
+
+                    
+
+                    <h2>
+                        Bienvenido de vuelta
+                    </h2>
+
+                    <p>
+                        Ingresa tus credenciales para acceder al sistema
+                    </p>
+
+                </div>
+
+                <!-- FORM -->
+
+                <form asp-action="Login" method="post">
+
+                    <!-- EMAIL -->
+
+                    <div class="input-group">
+
+                        <label>Email</label>
+
+                        <div class="input-box">
+
+                            <i class="fa-solid fa-envelope"></i>
+
+                            <input asp-for="Email"
+                                   placeholder="correo@ejemplo.com" />
+
+                        </div>
+
+                    </div>
+
+                    <!-- PASSWORD -->
+
+                    <div class="input-group">
+
+                        <label>Contraseña</label>
+
+                        <div class="input-box">
+
+                            <i class="fa-solid fa-lock"></i>
+
+                            <input asp-for="Password"
+                                   type="password"
+                                   placeholder="••••••••" />
+
+                        </div>
+
+                    </div>
+
+                    <!-- BOTÓN -->
+
+                    <button type="submit" class="btn-login">
+
+                        <i class="fa-solid fa-right-to-bracket"></i>
+
+                        Iniciar sesión
+
+                    </button>
+
+                </form>
+
+                <!-- ERROR -->
+                @if (ViewBag.Error != null)
+                {
+                    <div class="error-msg">
+
+                        <i class="fa-solid fa-circle-exclamation"></i>
+
+                        @ViewBag.Error
+
+                    </div>
+                }
+
+                <!-- FOOTER -->
+
+                <div class="login-footer">
+                    © 2026 CondoAdmin
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

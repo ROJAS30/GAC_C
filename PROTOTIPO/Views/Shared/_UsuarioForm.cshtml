@@ -1,0 +1,62 @@
+@model PROTOTIPO.Models.Usuario
+
+<!-- Partial: Usuario form fields (no form tag) -->
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <label asp-for="Nombre" class="form-label"></label>
+        <div class="input-box">
+            <i class="fa-solid fa-user"></i>
+            <input asp-for="Nombre" class="form-control custom-input" placeholder="Nombre completo" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <label asp-for="Email" class="form-label"></label>
+        <div class="input-box">
+            <i class="fa-solid fa-envelope"></i>
+            <input asp-for="Email" type="email" class="form-control custom-input" placeholder="correo@ejemplo.com" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <label asp-for="Telefono" class="form-label"></label>
+        <div class="input-box">
+            <i class="fa-solid fa-phone"></i>
+            <input asp-for="Telefono" class="form-control custom-input" placeholder="809-000-0000" />
+            <span asp-validation-for="Telefono" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <label asp-for="Password" class="form-label"></label>
+        <div class="input-box">
+            <i class="fa-solid fa-lock"></i>
+            <input asp-for="Password" type="password" class="form-control custom-input" placeholder="********" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <label asp-for="IdRol" class="form-label"></label>
+        <select asp-for="IdRol" class="form-select custom-select" asp-items="ViewBag.IdRol">
+            <option value="">Seleccione un rol</option>
+        </select>
+        <span asp-validation-for="IdRol" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <label asp-for="IdCondominio" class="form-label"></label>
+        <select asp-for="IdCondominio" class="form-select custom-select" asp-items="ViewBag.IdCondominio">
+            <option value="">Seleccione un condominio</option>
+        </select>
+        <span asp-validation-for="IdCondominio" class="text-danger"></span>
+    </div>
+</div>

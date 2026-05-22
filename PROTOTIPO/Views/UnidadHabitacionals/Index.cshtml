@@ -1,0 +1,704 @@
+﻿@model IEnumerable<PROTOTIPO.Models.UnidadHabitacional>
+
+@{
+    ViewData["Title"] = "Unidades Habitacionales";
+}
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+}
+
+<div class="uh-page">
+
+    <!-- ── HEADER ── -->
+    <div class="uh-header">
+        <div>
+            <h1 class="uh-title">Unidades Habitacionales</h1>
+            <p class="uh-subtitle">Listado en tiempo real</p>
+        </div>
+
+        <a href="/UnidadHabitacionals/Create" class="uh-btn-nueva">
+            <!-- inline SVG plus icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Nueva unidad
+        </a>
+    </div>
+
+    <!-- ── GRID ── -->
+    <div class="uh-grid">
+
+        @foreach (var item in Model)
+        {
+            var estado = item.Estado?.ToLower();
+
+            var imgUrl = item.ImagenUnidads?.FirstOrDefault()?.Url;
+
+            if (string.IsNullOrEmpty(imgUrl))
+                imgUrl = Url.Content("~/img/placeholder-unidad.jpg");
+
+            string badgeClass = estado switch
+            {
+                "ocupada" => "badge-ocupada",
+                "disponible" => "badge-disponible",
+                "proceso" => "badge-proceso",
+                _ => "badge-default"
+            };
+
+            <div class="uh-card">
+
+                <!-- IMAGEN -->
+                <div class="uh-img-wrap">
+
+                    <img src="@Url.Content(imgUrl)"
+                         alt="Unidad @item.Numero"
+                         class="uh-img" />
+
+                    <div class="uh-img-overlay"></div>
+
+                    <div class="uh-badge-num">
+                        <!-- inline SVG building icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9a1 1 0 0 1 1-1h16v13H3z"></path><path d="M9 21V12h6v9"></path><path d="M8 7h.01M12 7h.01M16 7h.01"></path></svg>
+                        @item.Numero
+                    </div>
+
+                    <div class="uh-badge-estado @badgeClass">
+                        <span class="uh-dot"></span>
+                        @item.Estado
+                    </div>
+
+                </div>
+
+                <!-- BODY -->
+                <div class="uh-body">
+
+                    <div class="uh-info-row">
+                        <div class="uh-ico">
+                            <!-- inline SVG home icon for tipo -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5"></path><path d="M9 21V12h6v9"></path></svg>
+                        </div>
+
+                        <div class="uh-info-text">
+                            <span class="uh-lbl">Tipo de unidad</span>
+                            <span class="uh-val">@item.Tipo</span>
+                        </div>
+                    </div>
+
+                    <div class="uh-info-row">
+                        <div class="uh-ico">
+                            <!-- inline SVG user icon for inquilino -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+
+                        <div class="uh-info-text">
+                            <span class="uh-lbl">Inquilino actual</span>
+
+                            @{
+                                // prefer the active contrato as the current tenant
+                                var inqContrato = item.ContratoAlquilers?.FirstOrDefault(c => string.Equals(c.Estado, "activo", System.StringComparison.OrdinalIgnoreCase));
+                                var inquilino = inqContrato?.IdUsuarioNavigation?.Nombre;
+                            }
+
+                            <span class="uh-val @(inquilino == null ? "uh-val--empty" : "")">
+                                @(inquilino ?? "Sin inquilino")
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ACCIONES -->
+                <div class="uh-actions">
+
+                    <a href="#"
+                       class="uh-action uh-action--view btn-unidad-details"
+                       data-id="@item.IdUnidad">
+
+                        <!-- inline SVG info icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><circle cx="12" cy="8" r="0.5"></circle></svg>
+                        <span>Detalles</span>
+
+                    </a>
+
+                    <a href="#" class="uh-action uh-action--edit btn-unidad-edit" data-id="@item.IdUnidad">
+                        <!-- inline SVG edit icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l5 5L8 21H3v-5L16 3z"></path></svg>
+                        <span>Editar</span>
+                    </a>
+
+                    <a href="#" class="uh-action uh-action--assign btn-unidad-assign" data-id="@item.IdUnidad">
+                        <!-- inline svg user-plus -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><path d="M20 8v6"></path><path d="M23 11h-6"></path></svg>
+                        <span>Asignar</span>
+                    </a>
+
+                    <a href="/UnidadHabitacionals/Delete/@item.IdUnidad"
+                       class="uh-action uh-action--delete">
+
+                        <!-- inline SVG trash icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        <span>Eliminar</span>
+
+                    </a>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="uh-pagination">
+
+        @{
+            var current = (int)(ViewBag.CurrentPage ?? 1);
+            var total = (int)(ViewBag.TotalPages ?? 1);
+        }
+
+        <nav aria-label="Page navigation">
+
+            <ul class="pagination">
+
+                <li class="page-item @(current == 1 ? "disabled" : "")">
+                    <a class="page-link" href="?page=@(current - 1)">
+                        Anterior
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= total; i++)
+                {
+                    <li class="page-item @(i == current ? "active" : "")">
+                        <a class="page-link" href="?page=@i">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(current == total ? "disabled" : "")">
+                    <a class="page-link" href="?page=@(current + 1)">
+                        Siguiente
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.querySelector('.uh-grid') || document.body;
+
+            container.addEventListener('click', async function (e) {
+                const btn = e.target.closest('.btn-unidad-details, .btn-unidad-edit, .btn-unidad-assign');
+                if (!btn) return;
+                e.preventDefault();
+
+                // prevent multiple rapid clicks
+                if (btn.dataset.busy === '1') return;
+                btn.dataset.busy = '1';
+
+                try {
+                    const id = btn.getAttribute('data-id');
+
+                    // helper to load partial and show offcanvas
+                    const loadAndShow = async (url) => {
+                    const resp = await fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } });
+                        if (!resp.ok) return null;
+                        const html = await resp.text();
+                        const wrapper = document.createElement('div');
+                        wrapper.innerHTML = html;
+                        // remove existing dynamic offcanvas
+                        document.querySelectorAll('.offcanvas.dynamic-partial').forEach(el => {
+                            try { const inst = bootstrap.Offcanvas.getInstance(el); if (inst) inst.dispose(); } catch (err) {}
+                            el.remove();
+                        });
+                        document.body.appendChild(wrapper);
+                        const off = wrapper.querySelector('.offcanvas');
+                        if (off) off.classList.add('dynamic-partial');
+                        return { wrapper, off };
+                    };
+
+                    if (btn.classList.contains('btn-unidad-details')) {
+                        const res = await loadAndShow(`/UnidadHabitacionals/DetailsPartial/${id}`);
+                        if (!res) { alert('No se pudo cargar detalles'); return; }
+                        const bs = bootstrap.Offcanvas.getOrCreateInstance(res.off);
+                        bs.show();
+                        res.off.addEventListener('hidden.bs.offcanvas', () => res.wrapper.remove());
+                    }
+
+                    if (btn.classList.contains('btn-unidad-edit')) {
+                        const res = await loadAndShow(`/UnidadHabitacionals/EditPartial/${id}`);
+                        if (!res) { alert('No se pudo cargar formulario de edición'); return; }
+                        const bs = bootstrap.Offcanvas.getOrCreateInstance(res.off);
+                        bs.show();
+                        res.off.addEventListener('hidden.bs.offcanvas', () => res.wrapper.remove());
+                    }
+
+                    if (btn.classList.contains('btn-unidad-assign')) {
+                        const res = await loadAndShow(`/UnidadHabitacionals/AssignPartial/${id}`);
+                        if (!res) { alert('No se pudo cargar formulario de asignación'); return; }
+                        const bs = bootstrap.Offcanvas.getOrCreateInstance(res.off);
+                        bs.show();
+
+                        // attach submit handler once
+                        const form = res.off.querySelector('#assignForm');
+                        if (form && form.dataset.init !== '1') {
+                            form.dataset.init = '1';
+                            form.addEventListener('submit', async function (e) {
+                                e.preventDefault();
+                                const url = form.action;
+                                const formData = new FormData(form);
+                                const token = formData.get('__RequestVerificationToken');
+
+                                const post = await fetch(url, {
+                                    method: 'POST',
+                                    headers: { 'RequestVerificationToken': token },
+                                    body: formData
+                                });
+
+            // delegated handler registered once for unassign
+            document.body.addEventListener('click', async function (e) {
+                const btn = e.target.closest('.od-btn-unassign');
+                if (!btn) return;
+                e.preventDefault();
+                if (!confirm('Desvincular inquilino de esta unidad?')) return;
+                const id = btn.getAttribute('data-id');
+                // try to find antiforgery token: prefer token inside the offcanvas containing the button
+                let token = null;
+                try {
+                    const off = btn.closest('.offcanvas');
+                    const localToken = off ? off.querySelector('input[name="__RequestVerificationToken"]') : null;
+                    if (localToken) token = localToken.value;
+                } catch (err) { }
+                if (!token) {
+                    const globalTokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    token = globalTokenInput ? globalTokenInput.value : null;
+                }
+                console.log('Unassign click', id, 'token present?', !!token);
+                // send antiforgery token as form body if available (also send as header)
+                const headers = { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' };
+                let body = null;
+                if (token) {
+                    headers['RequestVerificationToken'] = token;
+                    headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
+                    body = new URLSearchParams({ __RequestVerificationToken: token }).toString();
+                }
+                console.log('Unassign -> id:', id, 'token present?', !!token);
+                const resp = await fetch(`/UnidadHabitacionals/Unassign/${id}`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers,
+                    body
+                });
+                console.log('Unassign response status', resp.status);
+                if (resp.ok) {
+                    const json = await resp.json();
+                    if (json && json.success) {
+                        try {
+                            const off = document.getElementById(`editOffcanvas-${id}`);
+                            if (off) {
+                                const chip = off.querySelector('.od-chip.od-chip--full');
+                                if (chip) {
+                                    const noinq = document.createElement('div');
+                                    noinq.className = 'od-no-inq';
+                                    noinq.innerHTML = '<i class="fa-solid fa-user-slash"></i><span>Sin inquilino registrado</span>';
+                                    chip.replaceWith(noinq);
+                                }
+                            }
+                            const editBtn = document.querySelector(`.btn-unidad-edit[data-id='${id}']`);
+                            if (editBtn) {
+                                const card = editBtn.closest('.uh-card');
+                                if (card) {
+                                    const vals = card.querySelectorAll('.uh-val');
+                                    if (vals && vals.length > 1) vals[1].textContent = 'Sin inquilino';
+                                    const estadoBadge = card.querySelector('.uh-badge-estado');
+                                    if (estadoBadge) {
+                                        estadoBadge.textContent = 'disponible';
+                                        const classes = ['badge-ocupada','badge-disponible','badge-proceso','badge-default'];
+                                        classes.forEach(c => estadoBadge.classList.remove(c));
+                                        estadoBadge.classList.add('badge-disponible');
+                                    }
+                                }
+                            }
+                        } catch (err) { console.warn(err); }
+                    } else {
+                        alert((json && json.message) ? json.message : 'No se pudo desvincular');
+                    }
+                } else {
+                    let text = await resp.text();
+                    try { const parsed = JSON.parse(text); alert(parsed.message || 'No se pudo desvincular'); }
+                    catch (err) { alert('No se pudo desvincular'); }
+                }
+            }, true);
+            // Global handler for unassign buttons inside offcanvas (registered once)
+
+                                if (post.ok) {
+                                    const json = await post.json();
+                                    if (json && json.success) {
+                                        const unidadId = json.id;
+                                        const usuarioName = json.usuarioName;
+                                        const estado = json.estado;
+
+                                        const assignBtnInner = document.querySelector(`.btn-unidad-assign[data-id='${unidadId}']`);
+                                        if (assignBtnInner) {
+                                            const card = assignBtnInner.closest('.uh-card');
+                                            if (card) {
+                                                const valElem = card.querySelector('.uh-val');
+                                                if (valElem) valElem.textContent = usuarioName || 'Sin inquilino';
+                                                const estadoBadge = card.querySelector('.uh-badge-estado');
+                                                if (estadoBadge) {
+                                                    estadoBadge.textContent = estado;
+                                                    const classes = ['badge-ocupada','badge-disponible','badge-proceso','badge-default'];
+                                                    classes.forEach(c => estadoBadge.classList.remove(c));
+                                                    const map = (estado || '').toLowerCase();
+                                                    const newClass = map === 'ocupada' ? 'badge-ocupada' : map === 'disponible' ? 'badge-disponible' : map === 'proceso' ? 'badge-proceso' : 'badge-default';
+                                                    estadoBadge.classList.add(newClass);
+                                                }
+                                            }
+                                        }
+
+                                        bs.hide(); location.reload();
+                                    } else {
+                                        const html2 = await post.text();
+                                        const newWrap = document.createElement('div');
+                                        newWrap.innerHTML = html2;
+                                        const newOff = newWrap.querySelector('.offcanvas');
+                                        if (newOff) {
+                                            res.off.replaceWith(newOff);
+                                        }
+                                    }
+                                } else {
+                                    alert('Error al asignar inquilino');
+                                }
+                            });
+                        }
+
+                        res.off.addEventListener('hidden.bs.offcanvas', () => res.wrapper.remove());
+                    }
+
+                } finally {
+                    delete btn.dataset.busy;
+                }
+            }, true);
+
+        });
+    </script>
+}
+
+<style>
+
+    .uh-page,
+    .uh-page * {
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .uh-page {
+        padding: 32px;
+        background: #f0f4fb;
+        min-height: 100vh;
+    }
+
+    .uh-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 36px;
+    }
+
+    .uh-title {
+        font-family: 'DM Serif Display', serif;
+        font-size: 34px;
+        font-weight: 400;
+        color: #0f172a;
+        line-height: 1.1;
+        margin: 0;
+    }
+
+    .uh-subtitle {
+        font-size: 12px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        margin: 6px 0 0;
+        font-weight: 400;
+    }
+
+    .uh-btn-nueva {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+        color: #fff;
+        text-decoration: none;
+        padding: 13px 22px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, .28);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .uh-btn-nueva:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(37, 99, 235, .36);
+    }
+
+    .uh-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 26px;
+    }
+
+    .uh-card {
+        background: #ffffff;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid #e8edf6;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .05),
+                    0 8px 24px rgba(15, 23, 42, .04);
+        transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .uh-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .08),
+                    0 24px 48px rgba(15, 23, 42, .1);
+    }
+
+    .uh-img-wrap {
+        position: relative;
+        height: 210px;
+        overflow: hidden;
+    }
+
+    .uh-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform .55s ease;
+    }
+
+    .uh-card:hover .uh-img {
+        transform: scale(1.07);
+    }
+
+    .uh-img-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg,
+            rgba(15, 23, 42, .18) 0%,
+            rgba(15, 23, 42, .62) 100%);
+    }
+
+    .uh-badge-num {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: rgba(255, 255, 255, .2);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, .3);
+        color: #ffffff;
+        padding: 7px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .uh-badge-estado {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        padding: 7px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .uh-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        flex-shrink: 0;
+    }
+
+    .badge-disponible {
+        background: rgba(34, 197, 94, .18);
+        border: 1px solid rgba(34, 197, 94, .3);
+        color: #86efac;
+    }
+
+    .badge-ocupada {
+        background: rgba(239, 68, 68, .18);
+        border: 1px solid rgba(239, 68, 68, .3);
+        color: #fca5a5;
+    }
+
+    .badge-proceso {
+        background: rgba(245, 158, 11, .18);
+        border: 1px solid rgba(245, 158, 11, .3);
+        color: #fcd34d;
+    }
+
+    .badge-default {
+        background: rgba(255, 255, 255, .15);
+        border: 1px solid rgba(255, 255, 255, .25);
+        color: #ffffff;
+    }
+
+    .uh-body {
+        padding: 20px 22px 6px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .uh-info-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .uh-info-row:last-child {
+        border-bottom: none;
+    }
+
+    .uh-ico {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2563eb;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .uh-info-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .uh-lbl {
+        font-size: 10.5px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: .55px;
+        font-weight: 500;
+    }
+
+    .uh-val {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .uh-val--empty {
+        color: #cbd5e1;
+        font-style: italic;
+        font-weight: 400;
+    }
+
+    .uh-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid #f1f5f9;
+        margin-top: 6px;
+    }
+
+    .uh-action {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 14px 8px;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .3px;
+        border-right: 1px solid #f1f5f9;
+        transition: background .2s ease, color .2s ease;
+    }
+
+    .uh-action:last-child {
+        border-right: none;
+    }
+
+    .uh-action i {
+        font-size: 17px;
+        transition: transform .2s ease;
+    }
+
+    .uh-action:hover i {
+        transform: scale(1.15);
+    }
+
+    .uh-action--view { color: #2563eb; }
+    .uh-action--edit { color: #d97706; }
+    .uh-action--delete { color: #dc2626; }
+
+    .uh-action--view:hover {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .uh-action--edit:hover {
+        background: #fffbeb;
+        color: #b45309;
+    }
+
+    .uh-action--delete:hover {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    @@media (max-width: 768px) {
+
+        .uh-page {
+            padding: 20px 16px;
+        }
+
+        .uh-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 18px;
+        }
+
+        .uh-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .uh-title {
+            font-size: 26px;
+        }
+    }
+
+</style>

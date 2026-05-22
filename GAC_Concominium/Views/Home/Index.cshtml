@@ -1,0 +1,461 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="container-fluid p-0">
+    <div id="carouselExampleCaptions" class="carousel slide position-relative" data-bs-ride="carousel">
+
+        <!-- INDICADORES -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2"></button>
+        </div>
+
+        <!-- SLIDES -->
+        <div class="carousel-inner">
+            <div class="carousel-item active position-relative">
+                <img src="img/Hero.jpg" class="d-block w-100 hero-img" loading="lazy" alt="Hero 1" srcset="img/Hero-800.jpg 800w, img/Hero-1200.jpg 1200w, img/Hero.jpg 2000w" sizes="(max-width: 768px) 100vw, 1200px" />
+                <div class="carousel-overlay"></div>
+            </div>
+
+            <div class="carousel-item position-relative">
+                <img src="img/Hero2.jpg" class="d-block w-100 hero-img" loading="lazy" alt="Hero 2" srcset="img/Hero2-800.jpg 800w, img/Hero2-1200.jpg 1200w, img/Hero2.jpg 2000w" sizes="(max-width: 768px) 100vw, 1200px" />
+                <div class="carousel-overlay"></div>
+            </div>
+
+            <div class="carousel-item position-relative">
+                <img src="img/Hero3.jpg" class="d-block w-100 hero-img" loading="lazy" alt="Hero 3" srcset="img/Hero3-800.jpg 800w, img/Hero3-1200.jpg 1200w, img/Hero3.jpg 2000w" sizes="(max-width: 768px) 100vw, 1200px" />
+                <div class="carousel-overlay"></div>
+            </div>
+        </div>
+
+        <!-- TEXTO -->
+        <div class="carousel-content text-white">
+            <div class="hero-badge">
+                Plataforma inteligente
+            </div>
+
+            <h1 class="fw-bold">
+                Gestiona tu condominio <span class="texto-l">sin complicaciones</span>
+            </h1>
+
+            <p class="hero-text mt-3">
+                Administra residentes, pagos y empleados desde una sola plataforma,
+                optimizando la gestión de tu condominio de forma rápida y segura.
+            </p>
+
+            <div class="mt-4">
+                <a href="#" class="btn btn-primary btn-lg me-2">Iniciar sesión</a>
+                <a href="#" class="btn btn-outline-light btn-lg">Ver más</a>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-hero">
+            <div class="stat-card active">
+                <div class="icon-box">🏢</div>
+                <div>
+                    <h4 class="counter" data-target="50">0</h4>
+                    <p>Condominios gestionados</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="icon-box">👥</div>
+                <div>
+                    <h4 class="counter" data-target="500">0</h4>
+                    <p>Residentes activos</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="icon-box">💳</div>
+                <div>
+                    <h4 class="counter" data-target="1000">0</h4>
+                    <p>Pagos procesados</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="icon-box">⚙️</div>
+                <div>
+                    <h4 class="counter" data-target="10">0</h4>
+                    <p>Administradores</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROLES -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+
+    </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about-section py-5 reveal">
+    <div class="container">
+        <div class="row align-items-center">
+
+            <!-- IMÁGENES -->
+            <div class="col-lg-6 about-content position-relative mb-5 mb-lg-0 reveal-left">
+                <div class="image-stack">
+                    <img src="img/Contenido.jpg" class="img-main" />
+                    <img src="img/Contenido2.jpg" class="img-overlay" />
+
+                    <div class="experience-box">
+                        <h5 class="mb-0">Plataforma</h5>
+                        <strong>GAC Condominium</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEXTO -->
+            <div class="col-lg-5 offset-lg-1 content-text reveal-right">
+
+                <div class="hero-badge mb-3">
+                    Sistema de gestión inteligente
+                </div>
+
+                <h2 class="fw-bold mb-3">
+                    Innovación en la gestión de condominios
+                </h2>
+
+                <p class="text-muted">
+                    GAC Condominium es una plataforma web diseñada para centralizar la administración
+                    de condominios, permitiendo gestionar residentes, pagos, mantenimiento y personal
+                    desde un único sistema integrado.
+                </p>
+
+                <p class="text-muted">
+                    Facilita la organización mediante el registro estructurado de datos, automatización
+                    de procesos administrativos y generación de reportes que apoyan la toma de decisiones.
+                </p>
+
+                <div class="row mt-4 g-3">
+                    <div class="col-md-6">
+                        <div class="feature-box">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                            <span class="gac-feature">Procesos optimizados</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="feature-box">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Gestión segura de datos</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="feature-box">
+                            <i class="bi bi-people-fill"></i>
+                            <span>Control de residentes</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="feature-box">
+                            <i class="bi bi-bar-chart-line"></i>
+                            <span>Reportes y análisis</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4 text-center stats-about">
+                    <div class="col-4">
+                        <h4 class="fw-bold text-primary counter" data-target="50">0</h4>
+                        <small class="text-muted">Condominios</small>
+                    </div>
+
+                    <div class="col-4">
+                        <h4 class="fw-bold text-primary counter" data-target="500">0</h4>
+                        <small class="text-muted">Usuarios</small>
+                    </div>
+
+                    <div class="col-4">
+                        <h4 class="fw-bold text-primary counter" data-target="1000">0</h4>
+                        <small class="text-muted">Pagos</small>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="#" class="btn btn-primary px-4 py-2">
+                        Explorar funcionalidades →
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- GAC -->
+<section class="cards-section py-5">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Nuestro enfoque GAC</h2>
+            <p class="text-muted gac-subtitle">
+                Gestión, Administración y Control en una sola plataforma
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- CARD GESTIÓN -->
+            <div class="col-lg-4">
+                <div class="custom-card">
+
+                    <div class="card-img">
+                        <img src="img/Gestion.jpg" loading="lazy" alt="Gestión" srcset="img/Gestion-400.jpg 400w, img/Gestion.jpg 1200w" sizes="(max-width: 768px) 100vw, 400px" />
+                    </div>
+
+                    <div class="card-body">
+                        <h5><span class="gac-letter">G</span>estión</h5>
+
+                        <p>
+                            Centraliza la información de residentes, visitantes y servicios,
+                            garantizando una organización estructurada y eficiente.
+                        </p>
+
+                        <a href="#">Ver más →</a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CARD ADMINISTRACIÓN -->
+            <div class="col-lg-4">
+                <div class="custom-card">
+
+                    <div class="card-img">
+                        <img src="img/Administracion1.jpg" loading="lazy" alt="Administración" srcset="img/Administracion1-400.jpg 400w, img/Administracion1.jpg 1200w" sizes="(max-width: 768px) 100vw, 400px" />
+                    </div>
+
+                    <div class="card-body">
+                        <h5><span class="gac-letter">A</span>dministración</h5>
+
+                        <p>
+                            Gestiona pagos, recursos y mantenimiento con herramientas
+                            diseñadas para optimizar procesos administrativos.
+                        </p>
+
+                        <a href="#">Ver más →</a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CARD CONTROL -->
+            <div class="col-lg-4">
+                <div class="custom-card">
+
+                    <div class="card-img">
+                        <img src="img/Control.jpg" loading="lazy" alt="Control" srcset="img/Control-400.jpg 400w, img/Control.jpg 1200w" sizes="(max-width: 768px) 100vw, 400px" />
+                    </div>
+
+                    <div class="card-body">
+                        <h5><span class="gac-letter">C</span>ontrol</h5>
+
+                        <p>
+                            Supervisa operaciones con reportes y métricas en tiempo real,
+                            garantizando transparencia y eficiencia.
+                        </p>
+
+                        <a href="#">Ver más →</a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+<section class="contact-section py-5">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Contáctanos</h2>
+            <p class="text-muted">
+                Selecciona tu perfil y completa el formulario correspondiente
+            </p>
+        </div>
+
+        <div class="row align-items-center">
+
+            <!-- FORMULARIO -->
+            <div class="col-lg-6">
+
+                <!-- SWITCH -->
+                <div class="role-switch mb-4 text-center text-lg-start">
+                    <button class="role-btn active" data-role="cliente">Cliente</button>
+                    <button class="role-btn" data-role="dueno">Dueño de condominio</button>
+                </div>
+
+                <!-- FORM CLIENTE -->
+                <form id="form-cliente" class="contact-form active-form">
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" placeholder="Nombre completo" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <input type="email" class="form-control" placeholder="Correo electrónico" required>
+                        </div>
+
+                        <div class="col-12">
+                            <input type="text" class="form-control" placeholder="Condominio donde resides">
+                        </div>
+
+                        <div class="col-12">
+                            <textarea class="form-control" rows="4" placeholder="Mensaje"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <button class="btn btn-primary px-4 py-2 w-100">Enviar consulta</button>
+                        </div>
+
+                    </div>
+                </form>
+
+                <!-- FORM DUEÑO -->
+                <form id="form-dueno" class="contact-form">
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" placeholder="Nombre del administrador" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <input type="email" class="form-control" placeholder="Correo empresarial" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" placeholder="Nombre del condominio" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <input type="number" class="form-control" placeholder="Cantidad de unidades">
+                        </div>
+
+                        <div class="col-12">
+                            <textarea class="form-control" rows="4" placeholder="¿Qué necesitas gestionar?"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <button class="btn btn-primary px-4 py-2 w-100">Solicitar información</button>
+                        </div>
+
+                    </div>
+                </form>
+
+            </div>
+
+            <!-- IMAGEN DERECHA -->
+            <div class="col-lg-6 mt-5 mt-lg-0">
+                <div class="contact-image-wrapper">
+
+                    <img src="img/Contacto.jpg" class="img-fluid contact-img">
+
+                    <!-- TARJETA DECORATIVA -->
+                    <div class="contact-card">
+                        <h5>¿Necesitas ayuda?</h5>
+                        <p>Estamos listos para ayudarte a gestionar tu condominio de forma eficiente.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+<script>
+    const buttons = document.querySelectorAll('.role-btn');
+    const forms = document.querySelectorAll('.contact-form');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+
+            // activar botón
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // mostrar formulario
+            const role = btn.getAttribute('data-role');
+
+            forms.forEach(form => {
+                form.classList.remove('active-form');
+            });
+
+            document.getElementById(`form-${role}`).classList.add('active-form');
+        });
+    });
+</script>
+
+<!-- SCRIPT ANIMACIÓN -->
+<!-- animations handled in site.js -->
+<footer class="footer-section">
+
+    <div class="container">
+        <div class="row">
+
+            <!-- LOGO + DESCRIPCIÓN -->
+            <div class="col-lg-4 mb-4">
+                <h4 class="footer-logo">GAC Condominium</h4>
+                <p class="footer-text">
+                    Plataforma inteligente para la gestión, administración y control de condominios,
+                    diseñada para optimizar procesos y mejorar la toma de decisiones.
+                </p>
+            </div>
+
+            <!-- ENLACES -->
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h6 class="footer-title">Navegación</h6>
+                <ul class="footer-links">
+                    <li><a href="#">Inicio</a></li>
+                    <li><a href="#">Funcionalidades</a></li>
+                    <li><a href="#">Nosotros</a></li>
+                    <li><a href="#">Contacto</a></li>
+                </ul>
+            </div>
+
+            <!-- GAC -->
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h6 class="footer-title">Plataforma</h6>
+                <ul class="footer-links">
+                    <li><a href="#">Gestión</a></li>
+                    <li><a href="#">Administración</a></li>
+                    <li><a href="#">Control</a></li>
+                </ul>
+            </div>
+
+            <!-- CONTACTO -->
+            <div class="col-lg-3 mb-4">
+                <h6 class="footer-title">Contacto</h6>
+                <p class="footer-text mb-1">📧 contacto@gac.com</p>
+                <p class="footer-text mb-1">📞 +1 809-000-0000</p>
+                <p class="footer-text">📍 República Dominicana</p>
+            </div>
+
+        </div>
+
+        <!-- LINEA -->
+        <hr class="footer-divider">
+
+        <!-- COPYRIGHT -->
+        <div class="text-center footer-copy">
+            © 2026 GAC Condominium - Todos los derechos reservados
+        </div>
+
+    </div>
+</footer>

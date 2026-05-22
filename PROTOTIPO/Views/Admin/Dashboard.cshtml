@@ -1,0 +1,193 @@
+﻿@model PROTOTIPO.Models.ViewModel.DashboardVM
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var total = Model.EstadoUnidades.Ocupadas +
+                Model.EstadoUnidades.Disponibles +
+                Model.EstadoUnidades.EnProceso;
+
+    var ocupadasPct = total == 0 ? 0 : (Model.EstadoUnidades.Ocupadas * 100) / total;
+    var disponiblesPct = total == 0 ? 0 : (Model.EstadoUnidades.Disponibles * 100) / total;
+    var procesoPct = total == 0 ? 0 : (Model.EstadoUnidades.EnProceso * 100) / total;
+}
+
+<div class="content">
+
+    <!-- KPIs -->
+    <div class="metrics-grid">
+
+        <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-building"></i> Unidades</div>
+            <div class="metric-value">@Model.TotalUnidades</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-users"></i> Residentes</div>
+            <div class="metric-value">@Model.ResidentesActivos</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-file-invoice-dollar"></i> Cuotas</div>
+            <div class="metric-value">@Model.CuotasPendientes</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label"><i class="fa-solid fa-sack-dollar"></i> Ingresos</div>
+            <div class="metric-value">RD$@Model.IngresosMes.ToString("N0")</div>
+        </div>
+
+    </div>
+
+    <br />
+
+    <div class="grid-2">
+
+        <!-- ACTIVIDAD -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Actividad reciente
+                </span>
+            </div>
+
+            @if (Model.ActividadesRecientes?.Any() == true)
+            {
+                foreach (var act in Model.ActividadesRecientes)
+                {
+                    <div class="activity-item">
+                        <div class="activity-dot"></div>
+                        <div>
+                            <div class="activity-text">@act.Descripcion</div>
+                            <div class="activity-time">@act.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p>No hay actividad reciente</p>
+            }
+        </div>
+
+        <!-- ESTADO PRO -->
+        <div class="card">
+
+            <div class="card-header">
+                <span class="card-title">
+                    <i class="fa-solid fa-chart-pie"></i> Ocupación de unidades
+                </span>
+            </div>
+
+            <!-- DONUT CENTER -->
+            <div style="display:flex; justify-content:center; margin-top:10px;">
+                <div style="width:180px; height:180px;">
+                    <canvas id="unidadesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- LEGEND KPI -->
+            <div style="display:flex; justify-content:space-between; margin-top:20px; text-align:center;">
+
+                <div>
+                    <div style="font-weight:700; color:#3b82f6">@ocupadasPct%</div>
+                    <div style="font-size:12px;color:#64748b;">Ocupadas</div>
+                </div>
+
+                <div>
+                    <div style="font-weight:700; color:#10b981">@disponiblesPct%</div>
+                    <div style="font-size:12px;color:#64748b;">Disponibles</div>
+                </div>
+
+                <div>
+                    <div style="font-weight:700; color:#f59e0b">@procesoPct%</div>
+                    <div style="font-size:12px;color:#64748b;">Proceso</div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br />
+
+    <!-- PAGOS -->
+    <div class="card">
+
+        <div class="card-header">
+            <span class="card-title">
+                <i class="fa-solid fa-credit-card"></i> Pagos recientes
+            </span>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Residente</th>
+                    <th>Unidad</th>
+                    <th>Tipo</th>
+                    <th>Monto</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var p in Model.PagosRecientes ?? new List<PROTOTIPO.Models.ViewModel.PagoDTO>())
+                {
+                    <tr>
+                        <td>@p.Residente</td>
+                        <td>@p.Unidad</td>
+
+                        <td>
+                            <span class="badge badge-type">
+                                @p.TipoPago
+                            </span>
+                        </td>
+
+                        <td>RD$@(p.Monto?.ToString("N0") ?? "0")</td>
+                        <td>@p.Fecha?.ToString("dd/MM/yyyy")</td>
+
+                        <td>
+                            <span class="badge badge-estado">@p.Estado</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const ctx = document.getElementById('unidadesChart');
+
+        new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+        labels: ['Ocupadas', 'Disponibles', 'En proceso'],
+        datasets: [{
+        data: [
+        @Model.EstadoUnidades.Ocupadas,
+        @Model.EstadoUnidades.Disponibles,
+        @Model.EstadoUnidades.EnProceso
+        ],
+        backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
+        borderWidth: 0
+        }]
+        },
+        options: {
+        cutout: '75%',
+        plugins: {
+        legend: { display: false }
+        }
+        }
+        });
+    </script>
+}

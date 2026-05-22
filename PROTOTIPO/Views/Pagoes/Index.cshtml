@@ -1,0 +1,158 @@
+﻿@model IEnumerable<PROTOTIPO.Models.ViewModel.PagoDTO>
+
+@{
+    ViewData["Title"] = "Pagos";
+
+    var totalIngresos = Model?.Sum(x => x.Monto ?? 0) ?? 0;
+    var totalTransacciones = Model?.Count() ?? 0;
+    var ticketPromedio = totalTransacciones == 0 ? 0 : totalIngresos / totalTransacciones;
+}
+
+<div class="content">
+
+    <!-- STRIPE HEADER -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+
+        <div>
+            <h2 style="margin:0; font-size:26px; color:#0f172a; letter-spacing:-0.6px;">
+                Pagos
+            </h2>
+            <p style="margin:0; color:#64748b;">
+                Registro financiero del condominio en tiempo real
+            </p>
+        </div>
+
+        <a href="/Pagos/Create" class="btn-create">
+            <i class="fa-solid fa-plus"></i> Nuevo pago
+        </a>
+
+    </div>
+
+    <!-- KPI STRIPE STYLE -->
+    <div class="metrics-grid">
+
+        <div class="metric-card">
+            <div class="metric-label">
+                <i class="fa-solid fa-sack-dollar"></i> Ingresos totales
+            </div>
+            <div class="metric-value">
+                RD$@totalIngresos.ToString("N0")
+            </div>
+            <div style="font-size:12px; color:#10b981;">Flujo acumulado</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">
+                <i class="fa-solid fa-receipt"></i> Transacciones
+            </div>
+            <div class="metric-value">@totalTransacciones</div>
+            <div style="font-size:12px; color:#64748b;">Movimientos registrados</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">
+                <i class="fa-solid fa-chart-line"></i> Ticket promedio
+            </div>
+            <div class="metric-value">
+                RD$@ticketPromedio.ToString("N0")
+            </div>
+            <div style="font-size:12px; color:#64748b;">Promedio por pago</div>
+        </div>
+
+    </div>
+
+    <br />
+
+    <!-- CARD PRINCIPAL -->
+    <div class="card">
+
+        <!-- HEADER TABLA -->
+        <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="card-title">
+                <i class="fa-solid fa-wave-square"></i> Ledger de pagos
+            </span>
+
+            <input type="text" placeholder="Buscar residente..."
+                   style="padding:8px 12px; border:1px solid #e5e7eb; border-radius:10px; outline:none;">
+        </div>
+
+        <!-- TABLE -->
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>Residente</th>
+                    <th>Unidad</th>
+                    <th>Tipo</th>
+                    <th style="text-align:right;">Monto</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (Model?.Any() == true)
+                {
+                    foreach (var p in Model)
+                    {
+                        <tr class="row-hover">
+
+                            <!-- RESIDENTE -->
+                            <td style="font-weight:500;">
+                                <i class="fa-solid fa-user" style="color:#94a3b8;"></i>
+                                @p.Residente
+                            </td>
+
+                            <!-- UNIDAD -->
+                            <td>
+                                <i class="fa-solid fa-building" style="color:#94a3b8;"></i>
+                                @p.Unidad
+                            </td>
+
+                            <!-- TIPO -->
+                            <td>
+                                <span class="badge @(p.TipoPago == "Alquiler" ? "badge-blue" : "badge-purple")">
+                                    @p.TipoPago
+                                </span>
+                            </td>
+
+                            <!-- MONTO -->
+                            <td style="text-align:right; font-weight:700; color:#0f172a;">
+                                RD$@(p.Monto?.ToString("N0") ?? "0")
+                            </td>
+
+                            <!-- FECHA -->
+                            <td style="color:#64748b;">
+                                @p.Fecha?.ToString("dd MMM yyyy")
+                            </td>
+
+                            <!-- ESTADO -->
+                            <td>
+                                <span class="badge
+                                    @(p.Estado == "Pagado" ? "badge-green" :
+                                                                            p.Estado == "Vencido" ? "badge-red" :
+                                                                            "badge-amber")">
+                                    @p.Estado
+                                </span>
+                            </td>
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" style="text-align:center; color:#64748b;">
+                            No hay movimientos financieros
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

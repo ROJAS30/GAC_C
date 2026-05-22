@@ -1,0 +1,325 @@
+﻿@model IEnumerable<PROTOTIPO.Models.Usuario>
+
+@{
+    ViewData["Title"] = "Residentes";
+}
+
+<div class="content">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- HEADER -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+
+        <div>
+            <h3 style="color:#1f2937;">Residentes</h3>
+            <p style="color:#6b7280;">Gestión de usuarios del condominio</p>
+        </div>
+
+        <!-- BOTÓN MODAL -->
+
+        <button class="btn-create"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#residentModal">
+
+            <i class="fa-solid fa-plus"></i>
+            Nuevo residente
+
+        </button>
+
+    </div>
+
+    <div style="margin-bottom:15px;">
+        <h4 style="color:#1f2937;">
+            Total residentes:
+            <span style="color:#3b82f6;">
+                @ViewBag.TotalResidentes
+            </span>
+        </h4>
+    </div>
+
+    <!-- TABLA -->
+    <div class="card">
+
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th><i class="fa-solid fa-user"></i> Nombre</th>
+                    <th><i class="fa-solid fa-envelope"></i> Email</th>
+                    <th><i class="fa-solid fa-phone"></i> Teléfono</th>
+                    <th><i class="fa-solid fa-house"></i> Unidad</th>
+                    <th><i class="fa-solid fa-id-badge"></i> Rol</th>
+                    <th style="text-align:right;">Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <!-- NOMBRE -->
+                        <td>
+                            <i class="fa-solid fa-user"></i>
+                            @item.Nombre
+                        </td>
+
+                        <!-- EMAIL -->
+                        <td>@item.Email</td>
+
+                        <!-- TEL -->
+                        <td>@item.Telefono</td>
+
+                        <!-- UNIDAD -->
+                        <td>
+                            <span class="badge badge-blue">
+                                @(item.ContratoAlquilers
+                                    .OrderByDescending(c => c.IdContrato)
+                                    .Select(c => c.IdUnidadNavigation.Numero)
+                                    .FirstOrDefault() ?? "Sin unidad")
+                            </span>
+                        </td>
+
+                        <!-- ROL -->
+                        <td>
+                            <span class="badge badge-purple">
+                                @(item.IdRolNavigation?.Nombre ?? "Sin rol")
+                            </span>
+                        </td>
+
+                        <!-- ACCIONES -->
+                        <td style="text-align:right;">
+
+                            <a asp-action="Details" asp-route-id="@item.IdUsuario" class="btn-action btn-view">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+
+                            <a asp-action="Edit" asp-route-id="@item.IdUsuario" class="btn-action btn-edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            <a asp-action="Delete" asp-route-id="@item.IdUsuario" class="btn-action btn-delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- OFFCANVAS -->
+
+<div class="offcanvas offcanvas-end resident-modal"
+     tabindex="-1"
+     id="residentModal">
+
+    <!-- HEADER -->
+
+    <div class="offcanvas-header resident-header">
+
+        <div>
+            <h3>Nuevo Residente</h3>
+
+            <p>
+                Completa la información del residente
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn-close shadow-none"
+                data-bs-dismiss="offcanvas">
+        </button>
+
+    </div>
+
+    <!-- BODY -->
+
+    <div class="offcanvas-body resident-body">
+
+                <form asp-action="Create"
+                      asp-controller="Usuarios"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="FromIndex" value="true" />
+
+                    @await Html.PartialAsync("~/Views/Shared/_UsuarioForm.cshtml", new PROTOTIPO.Models.Usuario())
+
+                    <!-- BOTONES -->
+
+                    <div class="d-flex gap-3 mt-4">
+
+                        <button type="button"
+                                class="btn btn-light cancel-btn w-50"
+                                data-bs-dismiss="offcanvas">Cancelar</button>
+
+                        <button type="submit" class="btn save-btn w-50">Guardar</button>
+
+                    </div>
+
+                </form>
+
+    </div>
+
+</div>
+
+@section Scripts{
+    <script>
+        // If server requested to show the modal after postback with validation errors
+        (function(){
+            var show = '@(ViewBag.ShowResidentModal ?? false)'.toLowerCase();
+            if (show === 'true'){
+                var offcanvasEl = document.getElementById('residentModal');
+                var bs = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
+                bs.show();
+            }
+        })();
+    </script>
+}
+
+
+    <style>
+
+    .resident-modal {
+        width: 650px !important;
+        border: none;
+        background: #f8fafc;
+        overflow: visible !important;
+    }
+
+    .resident-header {
+        padding: 30px;
+        border-bottom: 1px solid #e5e7eb;
+        background: white;
+    }
+
+        .resident-header h3 {
+            font-size: 30px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 5px;
+        }
+
+        .resident-header p {
+            color: #64748b;
+            margin-bottom: 0;
+        }
+
+    .resident-body {
+        padding: 30px;
+        overflow: visible !important;
+    }
+
+    .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #0f172a;
+    }
+
+    .input-box {
+        position: relative;
+    }
+
+        .input-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+    .custom-input {
+        height: 58px;
+        border-radius: 18px;
+        border: 1px solid #dbe2ea;
+        padding-left: 48px;
+        font-size: 15px;
+        background: white;
+        transition: .25s;
+        box-shadow: none !important;
+    }
+
+        .custom-input:hover {
+            border-color: #93c5fd;
+        }
+
+        .custom-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59,130,246,.10) !important;
+        }
+
+    .custom-select {
+        height: 58px;
+        border-radius: 18px;
+        border: 1px solid #dbe2ea;
+        padding-left: 18px;
+        font-size: 15px;
+        background: white;
+        box-shadow: none !important;
+        position: relative;
+        z-index: 9999;
+    }
+
+        .custom-select:hover {
+            border-color: #93c5fd;
+        }
+
+        .custom-select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59,130,246,.10) !important;
+        }
+
+    .save-btn {
+        height: 56px;
+        border-radius: 18px;
+        border: none;
+        background: linear-gradient(135deg,#2563eb,#3b82f6);
+        color: white;
+        font-weight: 600;
+        transition: .25s;
+    }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(37,99,235,.20);
+        }
+
+    .cancel-btn {
+        height: 56px;
+        border-radius: 18px;
+        font-weight: 600;
+        border: 1px solid #dbe2ea;
+    }
+
+    @@media(max-width:768px) {
+
+        .resident-modal {
+            width: 100% !important;
+        }
+
+        .resident-body {
+            padding: 22px;
+        }
+
+        .resident-header {
+            padding: 22px;
+        }
+    }
+
+    </style>
+
+
