@@ -1,11 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PROTOTIPO.Models;
+using PROTOTIPO.Models.ViewModel;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 namespace PROTOTIPO.Controllers
 {
     public class UnidadHabitacionalsController : Controller
@@ -57,7 +58,16 @@ namespace PROTOTIPO.Controllers
                 return NotFound();
             }
 
-            ViewData["Usuarios"] = new SelectList(_context.Usuarios.OrderBy(u => u.Nombre).ToList(), "IdUsuario", "Nombre");
+            ViewData["Usuarios"] = _context.Usuarios
+    .Where(u => !u.ContratoAlquilers.Any(c => c.Estado == "activo"))
+    .OrderBy(u => u.Nombre)
+    .Select(u => new SelectListItem
+    {
+        Value = u.IdUsuario.ToString(),
+        Text = u.Nombre + " " + u.Apellido
+    })
+    .ToList();
+
             return PartialView("_AssignPartial", unidadHabitacional);
         }
 
@@ -141,7 +151,7 @@ namespace PROTOTIPO.Controllers
                 try
                 {
                     var activosPrev = await _context.ContratoAlquilers
-                        .Where(c => c.IdUnidad == id && string.Equals(c.Estado, "activo", StringComparison.OrdinalIgnoreCase))
+                        .Where(c => c.IdUnidad == id && c.Estado != null && c.Estado.ToLower() == "activo")
                         .ToListAsync();
                     if (activosPrev != null && activosPrev.Count > 0)
                     {
@@ -167,6 +177,11 @@ namespace PROTOTIPO.Controllers
                 {
                     _logger.LogError(ex, "Assign transaction failed for unidad {Id}", id);
                     try { await tx.RollbackAsync(); } catch { }
+                    // In development include exception details to help debugging
+                    if (_env?.EnvironmentName != null && (_env.EnvironmentName.Equals("Development", StringComparison.OrdinalIgnoreCase) || _env.IsDevelopment()))
+                    {
+                        return Json(new { success = false, message = "Error guardando asignación", detail = ex.ToString() });
+                    }
                     return Json(new { success = false, message = "Error guardando asignación" });
                 }
             }
@@ -198,6 +213,7 @@ namespace PROTOTIPO.Controllers
             });
         }
 
+       
         // GET: UnidadHabitacionals
         public async Task<IActionResult> Index(int page = 1)
         {
@@ -230,6 +246,7 @@ namespace PROTOTIPO.Controllers
         }
 
         // GET: UnidadHabitacionals/Details/5
+        // GET: UnidadHabitacionals/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -239,7 +256,11 @@ namespace PROTOTIPO.Controllers
 
             var unidadHabitacional = await _context.UnidadHabitacionals
                 .Include(u => u.IdCondominioNavigation)
+                .Include(u => u.ImagenUnidads)
+                .Include(u => u.ContratoAlquilers)
+                    .ThenInclude(c => c.IdUsuarioNavigation)
                 .FirstOrDefaultAsync(m => m.IdUnidad == id);
+
             if (unidadHabitacional == null)
             {
                 return NotFound();
@@ -266,7 +287,7 @@ namespace PROTOTIPO.Controllers
 
                 // load active contratos directly to ensure we update tracked entities
                 var activos = await _context.ContratoAlquilers
-                    .Where(c => c.IdUnidad == id && string.Equals(c.Estado, "activo", StringComparison.OrdinalIgnoreCase))
+                    .Where(c => c.IdUnidad == id && c.Estado != null && c.Estado.ToLower() == "activo")
                     .ToListAsync();
 
                 if (activos != null && activos.Count > 0)
@@ -318,7 +339,7 @@ namespace PROTOTIPO.Controllers
         // GET: UnidadHabitacionals/Create
         public IActionResult Create()
         {
-            ViewData["IdCondominio"] = new SelectList(_context.Condominios, "IdCondominio", "IdCondominio");
+            ViewData["IdCondominio"] = new SelectList(_context.Condominios, "IdCondominio", "Nombre");
             return View();
         }
 
@@ -327,77 +348,101 @@ namespace PROTOTIPO.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("IdUnidad,Numero,Tipo,Estado,Descripcion,IdCondominio")] UnidadHabitacional unidadHabitacional, IFormFile? ImageFile)
+        public async Task<IActionResult> Create(
+    [Bind("IdUnidad,Numero,Tipo,Estado,Descripcion,IdCondominio,CantidadHabitaciones,CantidadBanos,MetrosCuadrados,SalaEstar,Balcon,Terraza,Jacuzzi,Picuzzi")]
+    UnidadHabitacional unidadHabitacional,
+    IFormFile? ImageFile)
         {
             var isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest" ||
                          Request.Headers["Accept"].Any(h => h != null && h.Contains("application/json"));
 
             if (ModelState.IsValid)
             {
-                _context.Add(unidadHabitacional);
-                await _context.SaveChangesAsync();
-
-                // handle image upload
-                if (ImageFile != null && ImageFile.Length > 0)
+                try
                 {
-                    var uploads = Path.Combine(_env.WebRootPath, "uploads", "unidades");
-                    if (!Directory.Exists(uploads)) Directory.CreateDirectory(uploads);
-
-                    var fileName = $"unidad_{unidadHabitacional.IdUnidad}_{Guid.NewGuid()}{Path.GetExtension(ImageFile.FileName)}";
-                    var filePath = Path.Combine(uploads, fileName);
-
-                    using (var stream = System.IO.File.Create(filePath))
-                    {
-                        await ImageFile.CopyToAsync(stream);
-                    }
-                    _logger.LogInformation("Saved unidad image to {Path}", filePath);
-
-                    var img = new ImagenUnidad
-                    {
-                        Url = $"/uploads/unidades/{fileName}",
-                        Descripcion = "Imagen principal",
-                        IdUnidad = unidadHabitacional.IdUnidad
-                    };
-
-                    _context.ImagenUnidads.Add(img);
+                    // 1. Guardar unidad
+                    _context.Add(unidadHabitacional);
                     await _context.SaveChangesAsync();
-                    _logger.LogInformation("Created ImagenUnidad record with Url {Url}", img.Url);
-                }
-                await _context.SaveChangesAsync();
 
-                // if AJAX request, return JSON so client can handle without navigation
-                if (isAjax)
-                {
-                    // reload the updated entity to return current values
-                    var updated = await _context.UnidadHabitacionals
-                        .Include(u => u.ImagenUnidads)
-                        .Include(u => u.ContratoAlquilers)
-                        .ThenInclude(c => c.IdUsuarioNavigation)
-                        .FirstOrDefaultAsync(u => u.IdUnidad == unidadHabitacional.IdUnidad);
-
-                    var imgUrl = updated?.ImagenUnidads?.FirstOrDefault()?.Url;
-                    if (string.IsNullOrEmpty(imgUrl)) imgUrl = Url.Content("~/img/placeholder-unidad.jpg");
-
-                    // try to get current tenant name
-                    var contrato = updated?.ContratoAlquilers?.OrderByDescending(c => c.IdContrato).FirstOrDefault();
-                    var inquilinoName = contrato?.IdUsuarioNavigation?.Nombre;
-
-                    return Json(new
+                    // 2. Imagen (si existe)
+                    if (ImageFile != null && ImageFile.Length > 0)
                     {
-                        success = true,
-                        id = updated?.IdUnidad,
-                        numero = updated?.Numero,
-                        tipo = updated?.Tipo,
-                        estado = updated?.Estado,
-                        descripcion = updated?.Descripcion,
-                        imgUrl,
-                        inquilino = inquilinoName
-                    });
-                }
+                        var uploads = Path.Combine(_env.WebRootPath, "uploads", "unidades");
+                        if (!Directory.Exists(uploads))
+                            Directory.CreateDirectory(uploads);
 
-                return RedirectToAction(nameof(Index));
+                        var fileName = $"unidad_{unidadHabitacional.IdUnidad}_{Guid.NewGuid()}{Path.GetExtension(ImageFile.FileName)}";
+                        var filePath = Path.Combine(uploads, fileName);
+
+                        using (var stream = System.IO.File.Create(filePath))
+                        {
+                            await ImageFile.CopyToAsync(stream);
+                        }
+
+                        _logger.LogInformation("Saved unidad image to {Path}", filePath);
+
+                        var img = new ImagenUnidad
+                        {
+                            Url = $"/uploads/unidades/{fileName}",
+                            Descripcion = "Imagen principal",
+                            IdUnidad = unidadHabitacional.IdUnidad
+                        };
+
+                        _context.ImagenUnidads.Add(img);
+                        await _context.SaveChangesAsync();
+
+                        _logger.LogInformation("Created ImagenUnidad record with Url {Url}", img.Url);
+                    }
+
+                    // 3. Si es AJAX → responder JSON
+                    if (isAjax)
+                    {
+                        var updated = await _context.UnidadHabitacionals
+                            .Include(u => u.ImagenUnidads)
+                            .Include(u => u.ContratoAlquilers)
+                                .ThenInclude(c => c.IdUsuarioNavigation)
+                            .FirstOrDefaultAsync(u => u.IdUnidad == unidadHabitacional.IdUnidad);
+
+                        var imgUrl = updated?.ImagenUnidads?.FirstOrDefault()?.Url;
+                        if (string.IsNullOrEmpty(imgUrl))
+                            imgUrl = Url.Content("~/img/placeholder-unidad.jpg");
+
+                        var contrato = updated?.ContratoAlquilers?
+                            .OrderByDescending(c => c.IdContrato)
+                            .FirstOrDefault();
+
+                        return Json(new
+                        {
+                            success = true,
+                            id = updated?.IdUnidad,
+                            numero = updated?.Numero,
+                            tipo = updated?.Tipo,
+                            estado = updated?.Estado,
+                            descripcion = updated?.Descripcion,
+                            habitaciones = updated?.CantidadHabitaciones,
+                            banos = updated?.CantidadBanos,
+                            metros = updated?.MetrosCuadrados,
+                            imgUrl,
+                            inquilino = contrato?.IdUsuarioNavigation?.Nombre
+                        });
+                    }
+
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error creating UnidadHabitacional");
+                    ModelState.AddModelError("", "Error al crear la unidad.");
+                }
             }
-            ViewData["IdCondominio"] = new SelectList(_context.Condominios, "IdCondominio", "IdCondominio", unidadHabitacional.IdCondominio);
+
+            ViewData["IdCondominio"] = new SelectList(
+                _context.Condominios,
+                "IdCondominio",
+                "Nombre",
+                unidadHabitacional.IdCondominio
+            );
+
             return View(unidadHabitacional);
         }
 
@@ -414,7 +459,7 @@ namespace PROTOTIPO.Controllers
             {
                 return NotFound();
             }
-            ViewData["IdCondominio"] = new SelectList(_context.Condominios, "IdCondominio", "IdCondominio", unidadHabitacional.IdCondominio);
+            ViewData["IdCondominio"] = new SelectList(_context.Condominios, "IdCondominio", "Nombre", unidadHabitacional.IdCondominio);
             return View(unidadHabitacional);
         }
 
@@ -423,142 +468,152 @@ namespace PROTOTIPO.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("IdUnidad,Numero,Tipo,Estado,Descripcion,IdCondominio")] UnidadHabitacional unidadHabitacional, IFormFile? ImageFile)
+        public async Task<IActionResult> Edit(
+     int id,
+     [Bind("IdUnidad,Numero,Tipo,Estado,Descripcion,IdCondominio,CantidadHabitaciones,CantidadBanos,MetrosCuadrados,SalaEstar,Balcon,Terraza,Jacuzzi,Picuzzi")]
+    UnidadHabitacional unidadHabitacional,
+     IFormFile? ImageFile)
         {
-            var isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest" ||
-                         Request.Headers["Accept"].Any(h => h != null && h.Contains("application/json"));
+            var isAjax =
+                Request.Headers["X-Requested-With"] == "XMLHttpRequest" ||
+                Request.Headers["Accept"].ToString().Contains("application/json");
 
-            _logger.LogInformation("Edit POST called for id={Id} form: Numero={Numero} Estado={Estado} IdCondominio={IdCondominio}", id, unidadHabitacional?.Numero, unidadHabitacional?.Estado, unidadHabitacional?.IdCondominio);
+            _logger.LogInformation(
+                "Edit POST id={Id} Numero={Numero}",
+                id,
+                unidadHabitacional?.Numero);
 
             if (id != unidadHabitacional.IdUnidad)
-            {
                 return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                if (isAjax)
+                    return PartialView("_EditPartial", unidadHabitacional);
+
+                return View(unidadHabitacional);
             }
 
-            if (ModelState.IsValid)
+            try
             {
-                try
+                // =====================================================
+                // 1. OBTENER ENTIDAD TRACKED
+                // =====================================================
+                var unidadDb = await _context.UnidadHabitacionals
+                    .FirstOrDefaultAsync(u => u.IdUnidad == id);
+
+                if (unidadDb == null)
+                    return NotFound();
+
+                // =====================================================
+                // 2. UPDATE EXPLÍCITO (INCLUYE NUEVOS CAMPOS)
+                // =====================================================
+                unidadDb.Numero = unidadHabitacional.Numero?.Trim();
+                unidadDb.Tipo = unidadHabitacional.Tipo;
+                unidadDb.Estado = unidadHabitacional.Estado;
+                unidadDb.Descripcion = unidadHabitacional.Descripcion;
+                unidadDb.IdCondominio = unidadHabitacional.IdCondominio;
+
+                // NUEVOS CAMPOS
+                unidadDb.CantidadHabitaciones = unidadHabitacional.CantidadHabitaciones;
+                unidadDb.CantidadBanos = unidadHabitacional.CantidadBanos;
+                unidadDb.MetrosCuadrados = unidadHabitacional.MetrosCuadrados;
+                unidadDb.SalaEstar = unidadHabitacional.SalaEstar;
+                unidadDb.Balcon = unidadHabitacional.Balcon;
+                unidadDb.Terraza = unidadHabitacional.Terraza;
+                unidadDb.Jacuzzi = unidadHabitacional.Jacuzzi;
+                unidadDb.Picuzzi = unidadHabitacional.Picuzzi;
+
+                await _context.SaveChangesAsync();
+
+                // =====================================================
+                // 3. CONTRATOS (MISMA LÓGICA)
+                // =====================================================
+                var unassignedFlag = Request.Form["Unassigned"].FirstOrDefault();
+
+                if ((!string.IsNullOrEmpty(unassignedFlag) && unassignedFlag == "1") ||
+                    string.Equals(unidadHabitacional.Estado, "disponible", StringComparison.OrdinalIgnoreCase))
                 {
-                    _context.Update(unidadHabitacional);
-                    await _context.SaveChangesAsync();
+                    var unidadContratos = await _context.UnidadHabitacionals
+                        .Include(u => u.ContratoAlquilers)
+                        .FirstOrDefaultAsync(u => u.IdUnidad == id);
 
-                    // Ensure any active contratos are finalized if the unidad is now available
-                    // or if the client indicated an unassign occurred in the UI.
-                    var unassignedFlag = Request.Form["Unassigned"].FirstOrDefault();
-                    if (!string.IsNullOrEmpty(unassignedFlag) && unassignedFlag == "1" ||
-                        string.Equals(unidadHabitacional.Estado, "disponible", StringComparison.OrdinalIgnoreCase))
+                    if (unidadContratos != null)
                     {
-                        var unidadDb = await _context.UnidadHabitacionals
-                            .Include(u => u.ContratoAlquilers)
-                            .FirstOrDefaultAsync(u => u.IdUnidad == unidadHabitacional.IdUnidad);
-                        if (unidadDb != null)
-                        {
-                            var activos = unidadDb.ContratoAlquilers?.Where(c => string.Equals(c.Estado, "activo", StringComparison.OrdinalIgnoreCase)).ToList();
-                            if (activos != null && activos.Count > 0)
-                            {
-                                foreach (var c in activos)
-                                {
-                                    c.Estado = "finalizado";
-                                    if (c.FechaFin == null) c.FechaFin = DateOnly.FromDateTime(DateTime.UtcNow);
-                                }
-                                unidadDb.Estado = "disponible";
-                                _context.UnidadHabitacionals.Update(unidadDb);
-                                await _context.SaveChangesAsync();
-                            }
-                        }
-                    }
-
-
-
-                    // handle image upload on edit - replace existing images with the new one
-                    if (ImageFile != null && ImageFile.Length > 0)
-                    {
-                        // capture existing images before adding the new one
-                        var existingImages = _context.ImagenUnidads
-                            .Where(i => i.IdUnidad == unidadHabitacional.IdUnidad)
+                        var activos = unidadContratos.ContratoAlquilers?
+                            .Where(c => c.Estado != null &&
+                                        c.Estado.ToLower() == "activo")
                             .ToList();
 
-                        var uploads = Path.Combine(_env.WebRootPath, "uploads", "unidades");
-                        if (!Directory.Exists(uploads)) Directory.CreateDirectory(uploads);
-
-                        var fileName = $"unidad_{unidadHabitacional.IdUnidad}_{Guid.NewGuid()}{Path.GetExtension(ImageFile.FileName)}";
-                        var filePath = Path.Combine(uploads, fileName);
-
-                        using (var stream = System.IO.File.Create(filePath))
+                        if (activos != null && activos.Count > 0)
                         {
-                            await ImageFile.CopyToAsync(stream);
+                            foreach (var c in activos)
+                            {
+                                c.Estado = "finalizado";
+
+                                if (c.FechaFin == null)
+                                    c.FechaFin = DateOnly.FromDateTime(DateTime.UtcNow);
+                            }
+
+                            unidadContratos.Estado = "disponible";
+
+                            await _context.SaveChangesAsync();
                         }
-
-                        var img = new ImagenUnidad
-                        {
-                            Url = $"/uploads/unidades/{fileName}",
-                            Descripcion = "Imagen principal",
-                            IdUnidad = unidadHabitacional.IdUnidad
-                        };
-
-                        _context.ImagenUnidads.Add(img);
-                        await _context.SaveChangesAsync();
-                        _logger.LogInformation("Created ImagenUnidad record with Url {Url}", img.Url);
-
-                        // remove old image files and records (exclude the newly created one)
-                        foreach (var old in existingImages)
-                        {
-                            try
-                            {
-                                var physical = Path.Combine(_env.WebRootPath, old.Url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-                                if (System.IO.File.Exists(physical))
-                                {
-                                    System.IO.File.Delete(physical);
-                                    _logger.LogInformation("Deleted old unidad image file {Path}", physical);
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                _logger.LogWarning(ex, "Failed deleting old image file for ImagenUnidad {Id}", old.IdImagenUnidad);
-                            }
-
-                            // detach and remove DB record
-                            try
-                            {
-                                _context.ImagenUnidads.Remove(old);
-                            }
-                            catch (Exception ex)
-                            {
-                                _logger.LogWarning(ex, "Failed removing ImagenUnidad record {Id}", old.IdImagenUnidad);
-                            }
-                        }
-
-                        await _context.SaveChangesAsync();
                     }
                 }
-                catch (DbUpdateConcurrencyException)
+
+                // =====================================================
+                // 4. IMAGEN (SIN CAMBIOS)
+                // =====================================================
+                if (ImageFile != null && ImageFile.Length > 0)
                 {
-                    if (!UnidadHabitacionalExists(unidadHabitacional.IdUnidad))
+                    var existingImages = _context.ImagenUnidads
+                        .Where(i => i.IdUnidad == id)
+                        .ToList();
+
+                    var uploads = Path.Combine(_env.WebRootPath, "uploads", "unidades");
+                    if (!Directory.Exists(uploads))
+                        Directory.CreateDirectory(uploads);
+
+                    var fileName = $"unidad_{id}_{Guid.NewGuid()}{Path.GetExtension(ImageFile.FileName)}";
+                    var filePath = Path.Combine(uploads, fileName);
+
+                    using (var stream = System.IO.File.Create(filePath))
                     {
-                        return NotFound();
+                        await ImageFile.CopyToAsync(stream);
                     }
-                    else
+
+                    _context.ImagenUnidads.Add(new ImagenUnidad
                     {
-                        throw;
-                    }
+                        Url = $"/uploads/unidades/{fileName}",
+                        Descripcion = "Imagen principal",
+                        IdUnidad = id
+                    });
+
+                    foreach (var old in existingImages)
+                        _context.ImagenUnidads.Remove(old);
+
+                    await _context.SaveChangesAsync();
                 }
+
+                // =====================================================
+                // 5. RESPUESTA AJAX
+                // =====================================================
                 if (isAjax)
                 {
-                    // reload the updated entity including related data so client can update UI correctly
                     var updated = await _context.UnidadHabitacionals
                         .Include(u => u.ImagenUnidads)
                         .Include(u => u.ContratoAlquilers)
                             .ThenInclude(c => c.IdUsuarioNavigation)
-                        .FirstOrDefaultAsync(u => u.IdUnidad == unidadHabitacional.IdUnidad);
+                        .FirstOrDefaultAsync(u => u.IdUnidad == id);
 
-                    var imgUrl = updated?.ImagenUnidads?.FirstOrDefault()?.Url;
-                    if (string.IsNullOrEmpty(imgUrl)) imgUrl = Url.Content("~/img/placeholder-unidad.jpg");
+                    var imgUrl = updated?.ImagenUnidads?.FirstOrDefault()?.Url
+                                 ?? Url.Content("~/img/placeholder-unidad.jpg");
 
-                    // prefer an active contrato when reporting the current inquilino
-                    var activeContrato = updated?.ContratoAlquilers?.FirstOrDefault(c => string.Equals(c.Estado, "activo", StringComparison.OrdinalIgnoreCase));
-                    var inquilinoName = activeContrato?.IdUsuarioNavigation?.Nombre;
+                    var inquilino = updated?.ContratoAlquilers?
+                        .FirstOrDefault(c => c.Estado == "activo")?
+                        .IdUsuarioNavigation?.Nombre;
 
-                    _logger.LogInformation("Edit saved for unidad {Id}", unidadHabitacional.IdUnidad);
                     return Json(new
                     {
                         success = true,
@@ -568,19 +623,26 @@ namespace PROTOTIPO.Controllers
                         estado = updated?.Estado,
                         descripcion = updated?.Descripcion,
                         imgUrl,
-                        inquilino = inquilinoName
+                        inquilino,
+
+                        // NUEVOS CAMPOS PARA UI
+                        cantidadHabitaciones = updated?.CantidadHabitaciones,
+                        cantidadBanos = updated?.CantidadBanos,
+                        metrosCuadrados = updated?.MetrosCuadrados
                     });
                 }
 
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["IdCondominio"] = new SelectList(_context.Condominios, "IdCondominio", "IdCondominio", unidadHabitacional.IdCondominio);
-            if (isAjax)
+            catch (Exception ex)
             {
-                // return the partial so client can replace the offcanvas with validation errors
-                return PartialView("_EditPartial", unidadHabitacional);
+                _logger.LogError(ex, "Error editing unidad");
+
+                if (isAjax)
+                    return Json(new { success = false, message = "Error interno" });
+
+                throw;
             }
-            return View(unidadHabitacional);
         }
 
         // GET: UnidadHabitacionals/Delete/5
@@ -620,6 +682,167 @@ namespace PROTOTIPO.Controllers
         private bool UnidadHabitacionalExists(int id)
         {
             return _context.UnidadHabitacionals.Any(e => e.IdUnidad == id);
+        }
+
+
+        public async Task<IActionResult> Duplicate(int id)
+        {
+            var unidad = await _context.UnidadHabitacionals
+                .Include(u => u.ImagenUnidads)
+                .FirstOrDefaultAsync(u => u.IdUnidad == id);
+
+            if (unidad == null)
+                return NotFound();
+
+            var vm = new UnidadDuplicarVM
+            {
+                IdOriginal = unidad.IdUnidad,
+                Tipo = unidad.Tipo,
+                Estado = "Disponible",
+                Descripcion = unidad.Descripcion,
+                IdCondominio = unidad.IdCondominio,
+                CantidadHabitaciones = unidad.CantidadHabitaciones,
+                CantidadBanos = unidad.CantidadBanos,
+                MetrosCuadrados = unidad.MetrosCuadrados
+            };
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Duplicate(UnidadDuplicarVM vm)
+        {
+            if (!ModelState.IsValid)
+                return View(vm);
+
+            var original = await _context.UnidadHabitacionals
+                .FirstOrDefaultAsync(u => u.IdUnidad == vm.IdOriginal);
+
+            if (original == null)
+                return NotFound();
+
+            var nuevaUnidad = new UnidadHabitacional
+            {
+                Numero = vm.Numero,
+                Tipo = original.Tipo,
+                Estado = "Disponible",
+                Descripcion = original.Descripcion,
+                IdCondominio = original.IdCondominio,
+                CantidadHabitaciones = original.CantidadHabitaciones,
+                CantidadBanos = original.CantidadBanos,
+                MetrosCuadrados = original.MetrosCuadrados
+            };
+
+            _context.UnidadHabitacionals.Add(nuevaUnidad);
+            await _context.SaveChangesAsync();
+
+            // IMAGEN
+            if (vm.ImageFile != null && vm.ImageFile.Length > 0)
+            {
+                var uploads = Path.Combine(_env.WebRootPath, "uploads", "unidades");
+                Directory.CreateDirectory(uploads);
+
+                var fileName = $"unidad_{nuevaUnidad.IdUnidad}_{Guid.NewGuid()}{Path.GetExtension(vm.ImageFile.FileName)}";
+                var path = Path.Combine(uploads, fileName);
+
+                using (var stream = System.IO.File.Create(path))
+                {
+                    await vm.ImageFile.CopyToAsync(stream);
+                }
+
+                _context.ImagenUnidads.Add(new ImagenUnidad
+                {
+                    Url = $"/uploads/unidades/{fileName}",
+                    IdUnidad = nuevaUnidad.IdUnidad,
+                    Descripcion = "Imagen duplicada"
+                });
+
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> HistorialAlquileres(int id)
+        {
+            var unidad = await _context.UnidadHabitacionals
+        .Include(u => u.IdCondominioNavigation)
+        .Include(u => u.ContratoAlquilers)
+            .ThenInclude(c => c.IdUsuarioNavigation)
+        .FirstOrDefaultAsync(u => u.IdUnidad == id);
+
+            if (unidad == null)
+            {
+                return NotFound();
+            }
+
+            return View(unidad);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> FinalizarContrato(int id)
+        {
+            var contrato = await _context.ContratoAlquilers
+                .FirstOrDefaultAsync(c =>
+                    c.IdUnidad == id &&
+                    c.Estado != null &&
+                    c.Estado.ToLower() == "activo");
+
+            if (contrato == null)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "No existe un contrato activo para esta unidad."
+                });
+            }
+
+
+            using (var tx = await _context.Database.BeginTransactionAsync())
+            {
+                try
+                {
+                    // Cerrar contrato
+                    contrato.Estado = "finalizado";
+                    contrato.FechaFin = DateOnly.FromDateTime(DateTime.Now);
+
+                    _context.ContratoAlquilers.Update(contrato);
+
+
+                    // Liberar unidad
+                    var unidad = await _context.UnidadHabitacionals
+                        .FirstOrDefaultAsync(u => u.IdUnidad == id);
+
+                    if (unidad != null)
+                    {
+                        unidad.Estado = "Disponible";
+                        _context.UnidadHabitacionals.Update(unidad);
+                    }
+
+
+                    await _context.SaveChangesAsync();
+                    await tx.CommitAsync();
+
+
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (Exception ex)
+                {
+                    await tx.RollbackAsync();
+
+                    _logger.LogError(ex,
+                        "Error finalizando contrato de unidad {IdUnidad}",
+                        id);
+
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Error al finalizar contrato."
+                    });
+                }
+            }
         }
     }
 }

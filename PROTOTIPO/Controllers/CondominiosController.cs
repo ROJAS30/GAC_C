@@ -1,11 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PROTOTIPO.Models;
+using PROTOTIPO.Models.ViewModel;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 namespace PROTOTIPO.Controllers
 {
     public class CondominiosController : Controller
@@ -46,7 +47,7 @@ namespace PROTOTIPO.Controllers
         // GET: Condominios/Create
         public IActionResult Create()
         {
-            ViewData["IdSector"] = new SelectList(_context.Sectors, "IdSector", "IdSector");
+            ViewData["IdSector"] = new SelectList(_context.Sectors, "IdSector", "Nombre");
             return View();
         }
 
@@ -63,7 +64,7 @@ namespace PROTOTIPO.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["IdSector"] = new SelectList(_context.Sectors, "IdSector", "IdSector", condominio.IdSector);
+            ViewData["IdSector"] = new SelectList(_context.Sectors, "IdSector", "Nombre", condominio.IdSector);
             return View(condominio);
         }
 
@@ -80,7 +81,7 @@ namespace PROTOTIPO.Controllers
             {
                 return NotFound();
             }
-            ViewData["IdSector"] = new SelectList(_context.Sectors, "IdSector", "IdSector", condominio.IdSector);
+            ViewData["IdSector"] = new SelectList(_context.Sectors, "IdSector", "Nombre", condominio.IdSector);
             return View(condominio);
         }
 
@@ -116,7 +117,7 @@ namespace PROTOTIPO.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["IdSector"] = new SelectList(_context.Sectors, "IdSector", "IdSector", condominio.IdSector);
+            ViewData["IdSector"] = new SelectList(_context.Sectors, "IdSector", "Nombre", condominio.IdSector);
             return View(condominio);
         }
 
@@ -158,5 +159,96 @@ namespace PROTOTIPO.Controllers
         {
             return _context.Condominios.Any(e => e.IdCondominio == id);
         }
+        // GET: Condominios/Bienvenida/5
+        public async Task<IActionResult> Bienvenida(int? id)
+        {
+            id ??= 1;
+
+            var condominio = await _context.Condominios
+                .Include(c => c.IdSectorNavigation)
+                .FirstOrDefaultAsync(c => c.IdCondominio == id);
+
+            if (condominio == null)
+                return NotFound();
+
+            // UNIDADES PROYECTADAS (OPTIMIZADO)
+            var unidades = await _context.UnidadHabitacionals
+    .Where(u => u.IdCondominio == id)
+    .Select(u => new UnidadLandingVM
+    {
+        IdUnidad = u.IdUnidad,
+        Numero = u.Numero,
+        Tipo = u.Tipo,
+        Estado = u.Estado,
+        Descripcion = u.Descripcion,
+        Imagen = u.ImagenUnidads
+            .OrderByDescending(i => i.IdImagenUnidad)
+            .Select(i => i.Url)
+            .FirstOrDefault(),
+
+        // 🔥 NUEVOS CAMPOS
+        CantidadHabitaciones = u.CantidadHabitaciones,
+        CantidadBanos = u.CantidadBanos,
+        MetrosCuadrados = u.MetrosCuadrados,
+        SalaEstar = u.SalaEstar,
+        Balcon = u.Balcon,
+        Terraza = u.Terraza,
+        Jacuzzi = u.Jacuzzi,
+        Picuzzi = u.Picuzzi
+    })
+    .AsNoTracking()
+    .ToListAsync();
+
+            var areas = await _context.AreaComuns
+                .Include(a => a.ImagenAreas)
+                .Where(a => a.IdCondominio == id)
+                .AsNoTracking()
+                .ToListAsync();
+
+            var vm = new CondominioLandingVM
+            {
+                Condominio = condominio,
+                Unidades = unidades,
+                Areas = areas,
+                TotalUnidades = unidades.Count,
+                Disponibles = unidades.Count(u => u.Estado == "Disponible"),
+                Ocupadas = unidades.Count(u => u.Estado == "Ocupada"),
+                TotalAreas = areas.Count
+            };
+
+            return View(vm);
+        }
+
+        public async Task<IActionResult> DetallesUnidad(int id)
+        {
+            var unidad = await _context.UnidadHabitacionals
+                .Where(u => u.IdUnidad == id)
+                .Select(u => new
+                {
+                    u.Numero,
+                    u.Tipo,
+                    u.Estado,
+                    u.Descripcion,
+                    u.CantidadHabitaciones,
+                    u.CantidadBanos,
+                    u.MetrosCuadrados,
+                    u.SalaEstar,
+                    u.Balcon,
+                    u.Terraza,
+                    u.Jacuzzi,
+                    u.Picuzzi,
+                    Imagen = u.ImagenUnidads
+                        .OrderByDescending(i => i.IdImagenUnidad)
+                        .Select(i => i.Url)
+                        .FirstOrDefault()
+                })
+                .FirstOrDefaultAsync();
+
+            if (unidad == null)
+                return NotFound();
+
+            return Json(unidad);
+        }
     }
+
 }

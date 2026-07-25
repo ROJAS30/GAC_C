@@ -50,7 +50,8 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<Sector> Sectors { get; set; }
 
     public virtual DbSet<SolicitudIngreso> SolicitudIngresos { get; set; }
-
+    public virtual DbSet<ReferenciaLaboral> ReferenciaLaborals { get; set; }
+    
     public virtual DbSet<TransaccionFinanciera> TransaccionFinancieras { get; set; }
 
     public virtual DbSet<UnidadHabitacional> UnidadHabitacionals { get; set; }
@@ -515,6 +516,10 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(100)
                 .IsUnicode(false)
                 .HasColumnName("contacto");
+            entity.Property(e => e.Telefono)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasColumnName("telefono");
             entity.Property(e => e.Estado)
                 .HasMaxLength(50)
                 .IsUnicode(false)
@@ -538,6 +543,45 @@ public partial class AppDbContext : DbContext
             entity.HasOne(d => d.IdUnidadNavigation).WithMany(p => p.SolicitudIngresos)
                 .HasForeignKey(d => d.IdUnidad)
                 .HasConstraintName("FK__Solicitud__id_un__5441852A");
+        });
+        modelBuilder.Entity<ReferenciaLaboral>(entity =>
+        {
+            entity.HasKey(e => e.IdReferencia);
+
+            entity.ToTable("ReferenciaLaboral");
+
+            entity.Property(e => e.TipoTrabajo)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.Property(e => e.Empresa)
+                .HasMaxLength(150)
+                .IsUnicode(false);
+
+            entity.Property(e => e.Cargo)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+
+            entity.Property(e => e.TiempoLaborando)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.Property(e => e.IngresoMensual)
+                .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.TelefonoEmpresa)
+                .HasMaxLength(20)
+                .IsUnicode(false);
+
+            entity.Property(e => e.DireccionEmpresa)
+                .HasMaxLength(200)
+                .IsUnicode(false);
+
+
+            entity.HasOne(d => d.IdSolicitudNavigation)
+                .WithOne(p => p.ReferenciaLaboral)
+                .HasForeignKey<ReferenciaLaboral>(d => d.IdSolicitud)
+                .HasConstraintName("FK_ReferenciaLaboral_SolicitudIngreso");
         });
 
         modelBuilder.Entity<TransaccionFinanciera>(entity =>

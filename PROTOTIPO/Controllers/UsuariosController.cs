@@ -47,25 +47,25 @@ namespace PROTOTIPO.Controllers
         }
 
         // GET: Usuarios/Details/5
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(int? id, bool? fromIndex)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var usuario = await _context.Usuarios
                 .Include(u => u.IdCondominioNavigation)
                 .Include(u => u.IdRolNavigation)
+                .Include(u => u.ContratoAlquilers)
+                    .ThenInclude(c => c.IdUnidadNavigation)
                 .FirstOrDefaultAsync(m => m.IdUsuario == id);
 
             if (usuario == null)
-            {
                 return NotFound();
-            }
 
-            // If form came from Index modal, return Index view and keep modal open by ViewBag flag
-            if (Request.Form.ContainsKey("FromIndex"))
+            // =====================================================
+            // SI VIENE DESDE INDEX (MODAL FLOW)
+            // =====================================================
+            if (fromIndex == true)
             {
                 var usuarios = await _context.Usuarios
                     .Include(u => u.IdRolNavigation)
@@ -75,10 +75,30 @@ namespace PROTOTIPO.Controllers
 
                 ViewBag.TotalResidentes = usuarios.Count;
                 ViewBag.ShowResidentModal = true;
+
                 return View("Index", usuarios);
             }
 
-            return View(usuario);
+            // =====================================================
+            // DETALLE NORMAL
+            // =====================================================
+            var viewModel = new Usuario
+            {
+                IdUsuario = usuario.IdUsuario,
+                Nombre = usuario.Nombre,
+                Apellido = usuario.Apellido,   // NUEVO
+                Cedula = usuario.Cedula,       // NUEVO
+                Email = usuario.Email,
+                Telefono = usuario.Telefono,
+                Password = usuario.Password,
+                IdRol = usuario.IdRol,
+                IdCondominio = usuario.IdCondominio,
+                IdRolNavigation = usuario.IdRolNavigation,
+                IdCondominioNavigation = usuario.IdCondominioNavigation,
+                ContratoAlquilers = usuario.ContratoAlquilers
+            };
+
+            return View(viewModel);
         }
 
         // GET: Usuarios/Create
@@ -99,36 +119,51 @@ namespace PROTOTIPO.Controllers
             return View();
         }
 
-        // POST: Usuarios/Create
+
         // POST: Usuarios/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Nombre,Email,Telefono,Password,IdRol,IdCondominio")]
-    Usuario usuario)
+    [Bind("Nombre,Apellido,Cedula,Email,Telefono,Password,IdRol,IdCondominio")]
+    Usuario usuario,
+    int? IdSolicitud)
         {
             if (ModelState.IsValid)
             {
                 _context.Usuarios.Add(usuario);
+
                 try
                 {
                     await _context.SaveChangesAsync();
-                    // set a success message to show on the Index view after redirect
+
+                    // Marcar solicitud como procesada
+                    if (IdSolicitud.HasValue)
+                    {
+                        var solicitud = await _context.SolicitudIngresos
+                            .FirstOrDefaultAsync(s => s.IdSolicitud == IdSolicitud.Value);
+
+                        if (solicitud != null)
+                        {
+                            solicitud.Estado = "procesada";
+                            await _context.SaveChangesAsync();
+                        }
+                    }
+
                     TempData["SuccessMessage"] = "Residente guardado correctamente.";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateException dbEx)
                 {
-                    // Log exception
                     _logger.LogError(dbEx, "Error saving Usuario to database");
 
-                    // add model error and fall through to return the form with error messages
-                    ModelState.AddModelError(string.Empty, "Error al guardar en la base de datos: " + dbEx.GetBaseException().Message);
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Error al guardar en la base de datos: " +
+                        dbEx.GetBaseException().Message
+                    );
                 }
             }
 
-            // If we got here, something failed — return to the Create view with validation errors.
-            // Re-populate select lists so the form renders correctly.
             ViewData["IdRol"] = new SelectList(
                 _context.Rols,
                 "IdRol",
@@ -143,7 +178,6 @@ namespace PROTOTIPO.Controllers
                 usuario?.IdCondominio
             );
 
-            // Log ModelState errors to help debugging (writes to console in dev)
             var errores = ModelState.Values
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
@@ -156,7 +190,6 @@ namespace PROTOTIPO.Controllers
 
             return View(usuario);
         }
-
         // GET: Usuarios/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
@@ -193,52 +226,60 @@ namespace PROTOTIPO.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
-            int id,
-            [Bind("IdUsuario,Nombre,Email,Telefono,Password,IdRol,IdCondominio")]
-            Usuario usuario)
+    int id,
+    [Bind("IdUsuario,Nombre,Apellido,Cedula,Email,Telefono,Password,IdRol,IdCondominio")]
+    Usuario usuario)
         {
             if (id != usuario.IdUsuario)
-            {
                 return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                ViewData["IdCondominio"] = new SelectList(
+                    _context.Condominios,
+                    "IdCondominio",
+                    "Nombre",
+                    usuario.IdCondominio
+                );
+
+                ViewData["IdRol"] = new SelectList(
+                    _context.Rols,
+                    "IdRol",
+                    "Nombre",
+                    usuario.IdRol
+                );
+
+                return View(usuario);
             }
 
-            if (ModelState.IsValid)
+            try
             {
-                try
-                {
-                    _context.Update(usuario);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!UsuarioExists(usuario.IdUsuario))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                var userDb = await _context.Usuarios
+                    .FirstOrDefaultAsync(u => u.IdUsuario == id);
+
+                if (userDb == null)
+                    return NotFound();
+
+                // ACTUALIZACIÓN CONTROLADA
+                userDb.Nombre = usuario.Nombre;
+                userDb.Apellido = usuario.Apellido;
+                userDb.Cedula = usuario.Cedula;
+                userDb.Email = usuario.Email;
+                userDb.Telefono = usuario.Telefono;
+                userDb.Password = usuario.Password;
+                userDb.IdRol = usuario.IdRol;
+                userDb.IdCondominio = usuario.IdCondominio;
+
+                await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
-
-            ViewData["IdCondominio"] = new SelectList(
-                _context.Condominios,
-                "IdCondominio",
-                "IdCondominio",
-                usuario.IdCondominio
-            );
-
-            ViewData["IdRol"] = new SelectList(
-                _context.Rols,
-                "IdRol",
-                "Nombre",
-                usuario.IdRol
-            );
-
-            return View(usuario);
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!UsuarioExists(usuario.IdUsuario))
+                    return NotFound();
+                throw;
+            }
         }
 
         // GET: Usuarios/Delete/5
@@ -283,5 +324,46 @@ namespace PROTOTIPO.Controllers
         {
             return _context.Usuarios.Any(e => e.IdUsuario == id);
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> ObtenerSolicitud(int id)
+        {
+            var solicitud = await _context.SolicitudIngresos
+                .FirstOrDefaultAsync(s => s.IdSolicitud == id);
+
+            if (solicitud == null)
+                return NotFound();
+
+            return Json(new
+            {
+                nombre = solicitud.NombreSolicitante,
+                apellido = solicitud.Apellido,
+                email = solicitud.Contacto,
+                telefono = solicitud.Telefono
+            });
+        }
+        [HttpGet]
+        public async Task<IActionResult> ObtenerSolicitudesPendientes()
+        {
+            var solicitudes = await _context.SolicitudIngresos
+                .Where(s => s.Estado == "aprobada")
+                .Include(s => s.IdUnidadNavigation)
+                .Select(s => new
+                {
+                    id = s.IdSolicitud,
+                    nombre = s.NombreSolicitante,
+                    apellido = s.Apellido,
+                    contacto = s.Contacto,
+                    telefono = s.Telefono,
+                    unidad = s.IdUnidadNavigation != null
+                        ? s.IdUnidadNavigation.Numero
+                        : "Sin unidad"
+                })
+                .ToListAsync();
+
+            return Json(solicitudes);
+        }
+       
     }
 }

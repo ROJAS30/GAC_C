@@ -45,6 +45,9 @@
 
             @Html.AntiForgeryToken()
 
+            <!-- 🔥 IMPORTANTE: ID DE LA UNIDAD (FALTABA) -->
+            <input type="hidden" name="id" value="@Model.IdUnidad" />
+
             <p class="od-section-label">Asignar inquilino</p>
 
             <div class="od-info-grid">
@@ -56,7 +59,7 @@
                         <i class="fa-solid fa-id-card od-form-ico"></i>
                         <select name="IdUsuario" class="od-form-control">
                             <option value="">— Seleccionar —</option>
-                            @foreach (var u in (SelectList)ViewData["Usuarios"])
+                            @foreach (var u in (List<SelectListItem>)ViewData["Usuarios"])
                             {
                                 <option value="@u.Value">@u.Text</option>
                             }
@@ -103,6 +106,7 @@
                     <i class="fa-solid fa-xmark"></i>
                     Cancelar
                 </button>
+
                 <button type="submit" class="od-foot-btn od-foot-btn--assign">
                     <i class="fa-solid fa-user-check"></i>
                     Asignar
