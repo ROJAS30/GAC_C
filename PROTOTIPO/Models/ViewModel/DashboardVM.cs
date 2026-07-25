@@ -13,5 +13,8 @@ namespace PROTOTIPO.Models.ViewModel
         public EstadoUnidadesDTO EstadoUnidades { get; set; }
 
         public List<PagoDTO> PagosRecientes { get; set; }
+
+        // Ingresos de los últimos 6 meses para el gráfico
+        public List<decimal> IngresosUltimos6Meses { get; set; } = new();
     }
 }

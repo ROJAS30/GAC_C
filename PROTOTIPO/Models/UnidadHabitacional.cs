@@ -16,6 +16,20 @@ public partial class UnidadHabitacional
     public string? Descripcion { get; set; }
 
     public int? IdCondominio { get; set; }
+    public int CantidadHabitaciones { get; set; }
+
+    public double? CantidadBanos { get; set; }
+
+    public decimal MetrosCuadrados { get; set; }
+    public bool SalaEstar { get; set; }
+
+    public bool Balcon { get; set; }
+
+    public bool Terraza { get; set; }
+
+    public bool Jacuzzi { get; set; }
+
+    public bool Picuzzi { get; set; }
 
     public virtual ICollection<AsignacionUnidad> AsignacionUnidads { get; set; } = new List<AsignacionUnidad>();
 

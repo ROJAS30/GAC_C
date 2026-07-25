@@ -11,6 +11,11 @@ public partial class Usuario
 
     [Required(ErrorMessage = "El nombre es obligatorio")]
     public string? Nombre { get; set; }
+    
+    public string? Apellido { get; set; }
+
+    
+    public string? Cedula { get; set; }
 
     [Required(ErrorMessage = "El email es obligatorio")]
     [EmailAddress(ErrorMessage = "Ingrese un email válido")]

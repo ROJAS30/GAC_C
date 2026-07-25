@@ -12,7 +12,7 @@
 
     <div class="od-header">
         <div class="od-title">Editar unidad - @Model.Numero</div>
-        <button type="button" class="od-close" data-bs-dismiss="offcanvas" aria-label="Cerrar">
+        <button type="button" class="od-close" data-bs-dismiss="offcanvas">
             <i class="fa-solid fa-xmark"></i>
         </button>
     </div>
@@ -20,7 +20,7 @@
     <div class="offcanvas-body od-body">
 
         <div class="od-img-wrap">
-            <img src="@Url.Content(imgUrl)" alt="Unidad @Model.Numero" class="od-img" />
+            <img src="@Url.Content(imgUrl)" class="od-img" />
             <div class="od-img-overlay"></div>
             <div class="od-img-badge">@Model.Numero</div>
             <div class="od-estado">@Model.Estado</div>
@@ -28,231 +28,178 @@
 
         <p class="od-section-label">Editar unidad</p>
 
-        <form id="@formId" method="post" enctype="multipart/form-data" action='@Url.Action("Edit", "UnidadHabitacionals", new { id = Model.IdUnidad })'>
+        <form id="@formId"
+              method="post"
+              enctype="multipart/form-data"
+              action='@Url.Action("Edit", "UnidadHabitacionals", new { id = Model.IdUnidad })'>
+
             @Html.AntiForgeryToken()
+
             <input type="hidden" name="IdUnidad" value="@Model.IdUnidad" />
             <input type="hidden" name="IdCondominio" value="@Model.IdCondominio" />
 
             <div class="od-info-grid">
+
+                <!-- ================= NUMERO ================= -->
                 <div class="od-chip od-chip--full">
-                    <div class="od-field">
-                        <input type="text" name="Numero" value="@Model.Numero" placeholder=" " class="od-form-control" />
-                        <label class="od-float-lbl">Número</label>
-                    </div>
-                </div>
 
-                <div class="od-chip">
-                    <div class="od-field">
-                        <input type="text" name="Tipo" value="@Model.Tipo" placeholder=" " class="od-form-control" />
-                        <label class="od-float-lbl">Tipo</label>
-                    </div>
-                </div>
+                    <label class="od-chip-lbl">Número de Unidad</label>
 
-                <div class="od-chip">
-                    <div class="od-field">
-                        <select asp-for="Estado" class="od-form-control">
-                            <option value="disponible">Disponible</option>
-                            <option value="ocupada">Ocupada</option>
-                            <option value="proceso">En proceso</option>
-                        </select>
-                        <label class="od-float-lbl">Estado</label>
-                    </div>
-                </div>
+                    <div class="row g-2">
 
-                <div class="od-chip od-chip--full">
-                    <div class="od-field">
-                        <textarea name="Descripcion" placeholder=" " class="od-form-control">@Model.Descripcion</textarea>
-                        <label class="od-float-lbl">Descripción</label>
-                    </div>
-                </div>
-
-                @{
-                    // Prefer the active contrato when showing current tenant. Fall back to latest contrato if none active.
-                    var contrato = Model.ContratoAlquilers?.Where(c => c.Estado != null && c.Estado.ToLower() == "activo").FirstOrDefault()
-                                   ?? Model.ContratoAlquilers?.OrderByDescending(c => c.IdContrato).FirstOrDefault();
-                    var inquilino = contrato?.IdUsuarioNavigation;
-                }
-
-                <div class="od-chip od-chip--full">
-                    <label class="od-chip-lbl">Inquilino activo</label>
-                    @if (inquilino != null)
-                    {
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-                            <div>
-                                <div style="font-weight:600">@inquilino.Nombre</div>
-                                <div style="font-size:12px;color:#64748b">@inquilino.Email</div>
-                            </div>
+                        <div class="col-5">
+                            <select id="bloqueUnidad-@Model.IdUnidad" class="od-form-control">
+                                <option value="">Bloque</option>
+                                @for (char letra = 'A'; letra <= 'Z'; letra++)
+                                {
+                                    <option value="@letra">@letra</option>
+                                }
+                            </select>
                         </div>
-                    }
-                    else
-                    {
-                        <div class="od-no-inq">Sin inquilino registrado</div>
-                    }
+
+                        <div class="col-7">
+                            <input type="text"
+                                   id="numeroUnidad-@Model.IdUnidad"
+                                   class="od-form-control"
+                                   placeholder="Número" />
+                        </div>
+
+                    </div>
+
+                    <!-- 🔥 ESTE ES EL ÚNICO QUE SE ENVÍA -->
+                    <input type="hidden"
+                           id="Numero-@Model.IdUnidad"
+                           name="Numero"
+                           value="@Model.Numero" />
+
+                </div>
+
+                <div class="od-chip">
+                    <input type="text" name="Tipo" value="@Model.Tipo" class="od-form-control" />
+                </div>
+
+                <div class="od-chip">
+                    <select name="Estado" class="od-form-control">
+                        <option value="disponible">Disponible</option>
+                        <option value="ocupada">Ocupada</option>
+                        <option value="proceso">En proceso</option>
+                    </select>
                 </div>
 
                 <div class="od-chip od-chip--full">
-                    <label class="od-chip-lbl">Imagen (opcional)</label>
+                    <textarea name="Descripcion" class="od-form-control">@Model.Descripcion</textarea>
+                </div>
+
+                <div class="od-chip od-chip--full">
                     <input type="file" name="ImageFile" class="od-form-control" />
                 </div>
 
             </div>
 
-            <div style="height:18px"></div>
-
             <div class="od-footer">
-                <button type="button" class="od-foot-btn od-foot-btn--cancel" data-bs-dismiss="offcanvas">Cancelar</button>
-                <button type="submit" class="od-foot-btn od-foot-btn--edit">Guardar</button>
+                <button type="button" data-bs-dismiss="offcanvas">Cancelar</button>
+                <button type="submit">Guardar</button>
             </div>
 
         </form>
 
     </div>
-
 </div>
 
 @section Scripts {
     <script>
         (function () {
+
             const form = document.getElementById('@formId');
             if (!form) return;
-            // prevent binding multiple times if partial is re-rendered
-            if (form.dataset.editInitialized === '1') return;
-            form.dataset.editInitialized = '1';
 
-            form.addEventListener('submit', async function (e) {
-                e.preventDefault();
-                // show loading state to avoid perceived freeze
-                const submitBtn = form.querySelector('button[type="submit"]');
-                if (submitBtn) {
-                    submitBtn.disabled = true;
-                    submitBtn.dataset.origText = submitBtn.innerHTML;
-                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Guardando...';
+            const id = "@Model.IdUnidad";
+
+            const bloque = document.getElementById("bloqueUnidad-" + id);
+            const numeroInput = document.getElementById("numeroUnidad-" + id);
+            const hiddenNumero = document.getElementById("Numero-" + id);
+
+            // =========================
+            // INIT
+            // =========================
+            if (hiddenNumero.value?.includes("-")) {
+                const parts = hiddenNumero.value.split("-");
+                if (bloque) bloque.value = parts[0];
+                if (numeroInput) numeroInput.value = parts[1];
+            }
+
+            function syncNumero() {
+                if (!hiddenNumero) return;
+
+                const b = bloque?.value || "";
+                const n = numeroInput?.value || "";
+
+                if (b && n) {
+                    hiddenNumero.value = `${b}-${n}`;
+                } else {
+                    hiddenNumero.value = "";
                 }
-                const url = form.action;
-                const formData = new FormData(form);
-                // if unassign was performed, include marker so server finalizes contratos
-                try {
-                    if (window.__unassignedUnits && window.__unassignedUnits.has(String(@Model.IdUnidad))) {
-                        formData.append('Unassigned', '1');
-                        console.log('Including Unassigned marker in edit submit for', @Model.IdUnidad);
-                    }
-                } catch (err) { console.warn(err); }
-                const token = formData.get('__RequestVerificationToken');
+            }
 
-                const resp = await fetch(url, {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: { 'RequestVerificationToken': token, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            bloque?.addEventListener("change", syncNumero);
+            numeroInput?.addEventListener("input", syncNumero);
+
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                const btn = form.querySelector("button[type='submit']");
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = "Guardando...";
+                }
+
+                syncNumero(); // 🔥 GARANTIZA VALOR FINAL
+
+                const formData = new FormData(form);
+
+                const resp = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "RequestVerificationToken": formData.get("__RequestVerificationToken"),
+                        "X-Requested-With": "XMLHttpRequest",
+                        "Accept": "application/json"
+                    },
                     body: formData
                 });
 
-                const contentType = resp.headers.get('content-type') || '';
-                console.log('Edit fetch status', resp.status, contentType);
-                if (resp.ok) {
-                    if (contentType.indexOf('application/json') !== -1) {
-                        const json = await resp.json();
-                        console.log('Edit JSON response', json);
-                        if (json && json.success) {
-                            // update the card in the index without full reload
-                            try {
-                                const unidadId = json.id;
-                                // find the edit button for this unidad and its card
-                                const editBtn = document.querySelector(`.btn-unidad-edit[data-id='${unidadId}']`);
-                                if (editBtn) {
-                                    const card = editBtn.closest('.uh-card');
-                                    if (card) {
-                                        // update image
-                                        const img = card.querySelector('.uh-img');
-                                        if (img && json.imgUrl) img.src = json.imgUrl;
-                                        // update numero badge
-                                        const numBadge = card.querySelector('.uh-badge-num');
-                                        if (numBadge && json.numero) {
-                                            // keep existing svg, replace trailing text
-                                            const svg = numBadge.querySelector('svg');
-                                            numBadge.textContent = json.numero;
-                                            if (svg) numBadge.prepend(svg);
-                                        }
-                                        // update tipo (first .uh-val)
-                                        const vals = card.querySelectorAll('.uh-val');
-                                        if (vals && vals.length > 0 && json.tipo !== undefined) vals[0].textContent = json.tipo || '';
-                                        // update inquilino (second .uh-val if present)
-                                        if (vals && vals.length > 1) vals[1].textContent = json.inquilino || 'Sin inquilino';
-                                        // update estado badge
-                                        const estadoBadge = card.querySelector('.uh-badge-estado');
-                                        if (estadoBadge && json.estado) {
-                                            estadoBadge.textContent = json.estado;
-                                            const classes = ['badge-ocupada','badge-disponible','badge-proceso','badge-default'];
-                                            classes.forEach(c => estadoBadge.classList.remove(c));
-                                            const map = (json.estado || '').toLowerCase();
-                                            const newClass = map === 'ocupada' ? 'badge-ocupada' : map === 'disponible' ? 'badge-disponible' : map === 'proceso' ? 'badge-proceso' : 'badge-default';
-                                            estadoBadge.classList.add(newClass);
-                                        }
-                                    }
-                                }
-                            } catch (err) {
-                                console.warn('Failed updating card after edit', err);
-                            }
+                const json = await resp.json();
 
-                            const off = document.getElementById('@offcanvasId');
-                            const bs = bootstrap.Offcanvas.getOrCreateInstance(off);
-                            bs.hide();
-                            return;
-                        } else {
-                            // server returned JSON but not success; show message if provided
-                            const msg = (json && json.message) ? json.message : 'No se pudo guardar';
-                            console.warn('Edit failed (json)', msg, json);
-                            alert(msg + '\n\n' + JSON.stringify(json));
-                            return;
-                        }
-                    } else {
-                        // assume HTML partial with validation errors
-                        const html = await resp.text();
-                        const wrapper = document.createElement('div');
-                        wrapper.innerHTML = html;
-                        const newOff = wrapper.querySelector('.offcanvas');
-                        if (newOff) {
-                            const old = document.getElementById('@offcanvasId');
-                            if (old) {
-                                try { const inst = bootstrap.Offcanvas.getInstance(old); if (inst) inst.dispose(); } catch (err) { }
-                                old.replaceWith(newOff);
-                            } else {
-                                document.body.appendChild(newOff);
-                            }
-                        }
-                        return;
-                    }
-                } else {
-                    // non-OK response: try to show html error partial or alert
-                    const text = await resp.text();
-                    console.warn('Edit non-ok response', resp.status, text);
-                    if (text && text.indexOf('<') !== -1) {
-                        const wrapper = document.createElement('div');
-                        wrapper.innerHTML = text;
-                        const newOff = wrapper.querySelector('.offcanvas');
-                        if (newOff) {
-                            const old = document.getElementById('@offcanvasId');
-                            if (old) {
-                                try { const inst = bootstrap.Offcanvas.getInstance(old); if (inst) inst.dispose(); } catch (err) { }
-                                old.replaceWith(newOff);
-                            } else {
-                                document.body.appendChild(newOff);
-                            }
-                            return;
+                if (json?.success) {
+
+                    const btnEdit = document.querySelector(`.btn-unidad-edit[data-id='${json.id}']`);
+
+                    if (btnEdit) {
+                        const card = btnEdit.closest(".uh-card");
+
+                        if (card) {
+                            const badge = card.querySelector(".uh-badge-num");
+                            if (badge) badge.textContent = json.numero;
+
+                            const img = card.querySelector(".uh-img");
+                            if (img && json.imgUrl) img.src = json.imgUrl;
                         }
                     }
-                    alert('Error al guardar. Estado: ' + resp.status + '\n\n' + text);
-                    return;
+
+                    bootstrap.Offcanvas.getOrCreateInstance(
+                        document.getElementById("@offcanvasId")
+                    ).hide();
                 }
-                } finally {
-                    if (submitBtn) {
-                        submitBtn.disabled = false;
-                        if (submitBtn.dataset.origText) submitBtn.innerHTML = submitBtn.dataset.origText;
-                    }
+
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = "Guardar";
                 }
             });
+
         })();
     </script>
 }
+
 
 <style>
     /* ── OFFCANVAS BASE ── */

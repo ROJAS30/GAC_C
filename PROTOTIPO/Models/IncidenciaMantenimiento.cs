@@ -17,6 +17,8 @@ public partial class IncidenciaMantenimiento
 
     public int? IdUnidad { get; set; }
 
+    public string? TecnicoAsignado { get; set; }
+
     public int? IdUsuario { get; set; }
 
     public virtual UnidadHabitacional? IdUnidadNavigation { get; set; }

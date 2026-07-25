@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using PROTOTIPO.Models;
 
 namespace PROTOTIPO.Controllers
 {
@@ -16,6 +15,7 @@ namespace PROTOTIPO.Controllers
         {
             _context = context;
         }
+
         [HttpPost]
         public async Task<IActionResult> Login(LoginVM vm)
         {
@@ -25,16 +25,26 @@ namespace PROTOTIPO.Controllers
             if (user == null)
             {
                 ViewBag.Error = "Credenciales incorrectas";
-                return View();
+                return View("Index");
             }
 
-            
+            // Convertimos rol numérico a string
+            string rol = user.IdRol switch
+            {
+                1 => "Admin",
+                2 => "Inquilino",
+                _ => "Usuario"
+            };
+
             var claims = new List<Claim>
-    {
-        new Claim(ClaimTypes.Name, user.Nombre),
-        new Claim(ClaimTypes.Role, user.IdRol.ToString()),
-        new Claim("UserId", user.IdUsuario.ToString())
-    };
+            {
+                new Claim(ClaimTypes.Name, user.Nombre),
+                // Standard name identifier claim so other parts of the app can find the user id
+                new Claim(ClaimTypes.NameIdentifier, user.IdUsuario.ToString()),
+                new Claim(ClaimTypes.Role, rol),
+                // Backward-compatible custom claim (if some code expects this)
+                new Claim("UserId", user.IdUsuario.ToString())
+            };
 
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
@@ -42,11 +52,14 @@ namespace PROTOTIPO.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(identity));
 
-            // redirección por rol
-            if (user.IdRol == 1)
+            // =========================
+            // REDIRECCIÓN POR ROL
+            // =========================
+            if (rol == "Admin")
                 return RedirectToAction("Dashboard", "Admin");
 
-            return RedirectToAction("Index", "Home");
+            // 👇 INQUILINO / USUARIO
+            return RedirectToAction("Index", "Inquilino");
         }
 
         [HttpPost]

@@ -13,12 +13,34 @@
         </div>
     </div>
 
+    <!-- NUEVO: Apellido -->
+    <div class="col-md-6 mb-4">
+        <label asp-for="Apellido" class="form-label"></label>
+        <div class="input-box">
+            <i class="fa-solid fa-user-tag"></i>
+            <input asp-for="Apellido" class="form-control custom-input" placeholder="Apellido" />
+            <span asp-validation-for="Apellido" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
     <div class="col-md-6 mb-4">
         <label asp-for="Email" class="form-label"></label>
         <div class="input-box">
             <i class="fa-solid fa-envelope"></i>
             <input asp-for="Email" type="email" class="form-control custom-input" placeholder="correo@ejemplo.com" />
             <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+    </div>
+
+    <!-- NUEVO: Cédula -->
+    <div class="col-md-6 mb-4">
+        <label asp-for="Cedula" class="form-label"></label>
+        <div class="input-box">
+            <i class="fa-solid fa-id-card"></i>
+            <input asp-for="Cedula" class="form-control custom-input" placeholder="000-0000000-0" />
+            <span asp-validation-for="Cedula" class="text-danger"></span>
         </div>
     </div>
 </div>
